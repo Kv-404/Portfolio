@@ -12,6 +12,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const pad = n => String(n).padStart(2, '0');
 const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return `${(s / 60) | 0}:${pad(s % 60)}`; };
 const search = t => encodeURIComponent(t.title + ' ' + t.artist);
+const tags = key => [...new Set(TRACKS.flatMap(t => [].concat(t[key] || [])))];
+const LANGS = tags('lang'), GENRES = tags('genre');
 
 // all drawing is in a 360 x 360 box. The disc spins at (DX, DY) inside the half-moon window.
 const DX = 180, DY = 330;
@@ -120,13 +122,18 @@ box.innerHTML = `
       <a class="cd-yt" target="_blank" rel="noopener">YouTube Music ↗</a>
     </p>
   </div>
+  <div class="cd-side">
+  <div class="cd-tabs" role="tablist" aria-label="Language">${['All', ...LANGS].map((l, i) => `<button type="button" class="cd-tab" role="tab" aria-selected="${!i}" data-lang="${esc(l)}">${esc(l)}</button>`).join('')}</div>
+  ${GENRES.length ? `<div class="cd-genres" aria-label="Genre">${GENRES.map(g => `<button type="button" class="cd-genre" aria-pressed="false" data-genre="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : ''}
   <ol class="cd-list" aria-label="Songs">
     ${TRACKS.map((t, i) => `<li><button type="button" class="cd-row" data-i="${i}" data-note="${i % 8}" style="--tc:${esc(t.color || '#d4432c')}">
       <span class="cd-case" aria-hidden="true"><i class="cd-peek"></i><span class="cd-hinge"></span>${t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy" decoding="async">` : '<span class="cd-blank"></span>'}</span>
       <span class="cd-rt"><b>${esc(t.title)}</b><span class="mono">${esc(t.artist)}</span></span>
       <span class="cd-no mono" aria-hidden="true">${pad(i + 1)}</span>
     </button></li>`).join('')}
-  </ol>`;
+  </ol>
+  <p class="cd-empty" hidden>nothing here yet</p>
+  </div>`;
 
 const dev = $('.cd-dev', box), slot = $('.cd-slot', box), art = $('.cd-art', box), ring = $('.cd-ring', box);
 const count = $('.cd-count', box), mq = $('.cd-mq', box), mqIn = $('.cd-mq-in', box);
@@ -152,6 +159,7 @@ function measure() {
 const setState = word => { stateEl.textContent = word; };
 function setUI(on) {
   box.classList.toggle('playing', on);
+  if (cur >= 0) document.dispatchEvent(new CustomEvent('kv:song', { detail: { track: TRACKS[cur], playing: on } }));
   brass.classList.toggle('on', on); brass.setAttribute('aria-label', on ? 'Pause preview' : 'Play preview');
 }
 
@@ -200,6 +208,7 @@ function load(i, e) {
   if (audio) audio.pause();
   cancelAnimationFrame(raf); setUI(false);
   cur = i;
+  document.dispatchEvent(new CustomEvent('kv:song', { detail: { track: t, playing: false } }));
   rows.forEach((r, k) => r.setAttribute('aria-current', String(k === i)));
   box.style.setProperty('--tc', t.color || '#d4432c');
   brass.disabled = !t.preview;
@@ -235,9 +244,38 @@ function load(i, e) {
   }
 }
 
+// filters: one language tab, plus genre chips (any of the picked genres)
+let lang = 'All';
+const picked = new Set();
+const fits = t => (lang === 'All' || [].concat(t.lang || []).includes(lang)) &&
+  (!picked.size || [].concat(t.genre || []).some(g => picked.has(g)));
+function filter() {
+  let shown = 0;
+  rows.forEach((r, i) => { const ok = fits(TRACKS[i]); r.parentElement.hidden = !ok; if (ok) shown++; });
+  $('.cd-empty', box).hidden = shown > 0;
+  $('.cd-list', box).scrollTop = 0;
+}
+$$('.cd-tab', box).forEach(b => b.addEventListener('click', e => {
+  lang = b.dataset.lang;
+  $$('.cd-tab', box).forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  SFX.play('tick', { x: e.clientX }); filter();
+}));
+$$('.cd-genre', box).forEach(b => b.addEventListener('click', e => {
+  const g = b.dataset.genre, on = !picked.has(g);
+  on ? picked.add(g) : picked.delete(g);
+  b.setAttribute('aria-pressed', String(on));
+  SFX.play('tick', { x: e.clientX }); filter();
+}));
+// prev/next skip songs the filters hide
+function near(d) {
+  const n = TRACKS.length;
+  for (let k = 1; k <= n; k++) { const i = (((cur + d * k) % n) + n) % n; if (fits(TRACKS[i])) return i; }
+  return cur + d;
+}
+
 rows.forEach(r => r.addEventListener('click', e => load(+r.dataset.i, e)));
 brass.addEventListener('click', toggle);
-const step = d => e => { if (TRACKS.length < 2) return; SFX.play('tick', { x: e.clientX }); load(cur + d, e); };
+const step = d => e => { if (TRACKS.length < 2) return; SFX.play('tick', { x: e.clientX }); load(near(d), e); };
 $('.cd-prev', box).addEventListener('click', step(-1));
 $('.cd-next', box).addEventListener('click', step(1));
 

@@ -7,9 +7,11 @@
 <meta name="description" content="KV. CSE student in Mumbai. Aayam, Foyer, Aayam ID and a few experiments.">
 <meta name="theme-color" content="#080808">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/caveat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="preload" href="/api/github" as="fetch" crossorigin>
+<link rel="preload" href="/api/insights" as="fetch" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/cd.css">
 <link rel="stylesheet" href="/arcade.css">
@@ -163,7 +165,7 @@
 
 <div class="col">
   <header class="top" id="top">
-    <a class="mark" href="/" aria-label="KV, home" data-sfx="click"><svg class="crit" viewBox="-.2 -.2 11.4 8.4" aria-hidden="true"><g class="cb"><circle cx="3.5" cy="0.5" r="0.43"/><circle cx="4.5" cy="0.5" r="0.43"/><circle cx="5.5" cy="0.5" r="0.43"/><circle cx="6.5" cy="0.5" r="0.43"/><circle cx="7.5" cy="0.5" r="0.43"/><circle cx="2.5" cy="1.5" r="0.43"/><circle cx="3.5" cy="1.5" r="0.43"/><circle cx="4.5" cy="1.5" r="0.43"/><circle cx="5.5" cy="1.5" r="0.43"/><circle cx="6.5" cy="1.5" r="0.43"/><circle cx="7.5" cy="1.5" r="0.43"/><circle cx="8.5" cy="1.5" r="0.43"/><circle cx="1.5" cy="2.5" r="0.43"/><circle cx="2.5" cy="2.5" r="0.43"/><circle cx="3.5" cy="2.5" r="0.43"/><circle cx="4.5" cy="2.5" r="0.43"/><circle cx="5.5" cy="2.5" r="0.43"/><circle cx="6.5" cy="2.5" r="0.43"/><circle cx="7.5" cy="2.5" r="0.43"/><circle cx="8.5" cy="2.5" r="0.43"/><circle cx="9.5" cy="2.5" r="0.43"/><circle cx="1.5" cy="3.5" r="0.43"/><circle cx="2.5" cy="3.5" r="0.43"/><circle cx="4.5" cy="3.5" r="0.43"/><circle cx="5.5" cy="3.5" r="0.43"/><circle cx="6.5" cy="3.5" r="0.43"/><circle cx="8.5" cy="3.5" r="0.43"/><circle cx="9.5" cy="3.5" r="0.43"/><circle cx="0.5" cy="4.5" r="0.43"/><circle cx="1.5" cy="4.5" r="0.43"/><circle cx="2.5" cy="4.5" r="0.43"/><circle cx="4.5" cy="4.5" r="0.43"/><circle cx="5.5" cy="4.5" r="0.43"/><circle cx="6.5" cy="4.5" r="0.43"/><circle cx="8.5" cy="4.5" r="0.43"/><circle cx="9.5" cy="4.5" r="0.43"/><circle cx="10.5" cy="4.5" r="0.43"/><circle cx="0.5" cy="5.5" r="0.43"/><circle cx="2.5" cy="5.5" r="0.43"/><circle cx="3.5" cy="5.5" r="0.43"/><circle cx="4.5" cy="5.5" r="0.43"/><circle cx="5.5" cy="5.5" r="0.43"/><circle cx="6.5" cy="5.5" r="0.43"/><circle cx="7.5" cy="5.5" r="0.43"/><circle cx="8.5" cy="5.5" r="0.43"/><circle cx="10.5" cy="5.5" r="0.43"/><circle cx="0.5" cy="6.5" r="0.43"/><circle cx="1.5" cy="6.5" r="0.43"/><circle cx="2.5" cy="6.5" r="0.43"/><circle cx="3.5" cy="6.5" r="0.43"/><circle cx="4.5" cy="6.5" r="0.43"/><circle cx="5.5" cy="6.5" r="0.43"/><circle cx="6.5" cy="6.5" r="0.43"/><circle cx="7.5" cy="6.5" r="0.43"/><circle cx="8.5" cy="6.5" r="0.43"/><circle cx="9.5" cy="6.5" r="0.43"/><circle cx="10.5" cy="6.5" r="0.43"/><circle cx="0.5" cy="7.5" r="0.43"/><circle cx="2.5" cy="7.5" r="0.43"/><circle cx="4.5" cy="7.5" r="0.43"/><circle cx="6.5" cy="7.5" r="0.43"/><circle cx="8.5" cy="7.5" r="0.43"/><circle cx="10.5" cy="7.5" r="0.43"/></g><g class="cl"><circle cx="3.5" cy="3.5" r="0.43"/><circle cx="7.5" cy="3.5" r="0.43"/><circle cx="3.5" cy="4.5" r="0.43"/><circle cx="7.5" cy="4.5" r="0.43"/></g><g class="cc"><circle cx="1.5" cy="5.5" r="0.43"/><circle cx="9.5" cy="5.5" r="0.43"/></g></svg><span class="mark-t">kv</span></a>
+    <a class="mark" href="/" aria-label="KV, home" data-sfx="click"><svg class="crit" viewBox="-.2 -.2 11.4 8.4" aria-hidden="true"><g class="cb"><circle cx="3.5" cy="0.5" r="0.43"/><circle cx="4.5" cy="0.5" r="0.43"/><circle cx="5.5" cy="0.5" r="0.43"/><circle cx="6.5" cy="0.5" r="0.43"/><circle cx="7.5" cy="0.5" r="0.43"/><circle cx="2.5" cy="1.5" r="0.43"/><circle cx="3.5" cy="1.5" r="0.43"/><circle cx="4.5" cy="1.5" r="0.43"/><circle cx="5.5" cy="1.5" r="0.43"/><circle cx="6.5" cy="1.5" r="0.43"/><circle cx="7.5" cy="1.5" r="0.43"/><circle cx="8.5" cy="1.5" r="0.43"/><circle cx="1.5" cy="2.5" r="0.43"/><circle cx="2.5" cy="2.5" r="0.43"/><circle cx="3.5" cy="2.5" r="0.43"/><circle cx="4.5" cy="2.5" r="0.43"/><circle cx="5.5" cy="2.5" r="0.43"/><circle cx="6.5" cy="2.5" r="0.43"/><circle cx="7.5" cy="2.5" r="0.43"/><circle cx="8.5" cy="2.5" r="0.43"/><circle cx="9.5" cy="2.5" r="0.43"/><circle cx="1.5" cy="3.5" r="0.43"/><circle cx="2.5" cy="3.5" r="0.43"/><circle cx="4.5" cy="3.5" r="0.43"/><circle cx="5.5" cy="3.5" r="0.43"/><circle cx="6.5" cy="3.5" r="0.43"/><circle cx="8.5" cy="3.5" r="0.43"/><circle cx="9.5" cy="3.5" r="0.43"/><circle cx="0.5" cy="4.5" r="0.43"/><circle cx="1.5" cy="4.5" r="0.43"/><circle cx="2.5" cy="4.5" r="0.43"/><circle cx="4.5" cy="4.5" r="0.43"/><circle cx="5.5" cy="4.5" r="0.43"/><circle cx="6.5" cy="4.5" r="0.43"/><circle cx="8.5" cy="4.5" r="0.43"/><circle cx="9.5" cy="4.5" r="0.43"/><circle cx="10.5" cy="4.5" r="0.43"/><circle cx="0.5" cy="5.5" r="0.43"/><circle cx="2.5" cy="5.5" r="0.43"/><circle cx="3.5" cy="5.5" r="0.43"/><circle cx="4.5" cy="5.5" r="0.43"/><circle cx="5.5" cy="5.5" r="0.43"/><circle cx="6.5" cy="5.5" r="0.43"/><circle cx="7.5" cy="5.5" r="0.43"/><circle cx="8.5" cy="5.5" r="0.43"/><circle cx="10.5" cy="5.5" r="0.43"/><circle cx="0.5" cy="6.5" r="0.43"/><circle cx="1.5" cy="6.5" r="0.43"/><circle cx="2.5" cy="6.5" r="0.43"/><circle cx="3.5" cy="6.5" r="0.43"/><circle cx="4.5" cy="6.5" r="0.43"/><circle cx="5.5" cy="6.5" r="0.43"/><circle cx="6.5" cy="6.5" r="0.43"/><circle cx="7.5" cy="6.5" r="0.43"/><circle cx="8.5" cy="6.5" r="0.43"/><circle cx="9.5" cy="6.5" r="0.43"/><circle cx="10.5" cy="6.5" r="0.43"/><circle cx="0.5" cy="7.5" r="0.43"/><circle cx="2.5" cy="7.5" r="0.43"/><circle cx="4.5" cy="7.5" r="0.43"/><circle cx="6.5" cy="7.5" r="0.43"/><circle cx="8.5" cy="7.5" r="0.43"/><circle cx="10.5" cy="7.5" r="0.43"/></g><g class="cbe"><circle cx="3.5" cy="3.5" r="0.43"/><circle cx="7.5" cy="3.5" r="0.43"/><circle cx="3.5" cy="4.5" r="0.43"/><circle cx="7.5" cy="4.5" r="0.43"/></g><g class="ce"><rect class="cpu" x="3.02" y="3.02" width=".96" height="1.96" rx=".48"/><rect class="cpu" x="7.02" y="3.02" width=".96" height="1.96" rx=".48"/><g class="cl"><circle cx="3.5" cy="3.5" r="0.43"/><circle cx="7.5" cy="3.5" r="0.43"/><circle cx="3.5" cy="4.5" r="0.43"/><circle cx="7.5" cy="4.5" r="0.43"/></g></g><g class="cc"><circle cx="1.5" cy="5.5" r="0.43"/><circle cx="9.5" cy="5.5" r="0.43"/></g></svg><span class="mark-t">kv</span></a>
     <div class="tools">
       <button class="ibtn" id="kbtn" type="button" aria-label="Open command menu" title="Menu (⌘K)">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
@@ -190,7 +192,7 @@
 
   <section class="block" id="work" data-sec="Work" style="--c:var(--blue)">
     <h2 class="bh"><svg class="stk" style="--r:-7deg" aria-hidden="true"><use href="#s-folder"/></svg>Work <span class="hint mono">click a row</span></h2>
-    <p class="note r" style="top:178px;--t:-4deg"><svg class="arr" aria-hidden="true"><use href="#arr-curl"/></svg><span class="nt">my college runs on this</span></p>
+    <p class="note r" data-pin="aayam" style="top:182px;--t:-4deg"><svg class="arr" aria-hidden="true"><use href="#arr-curl"/></svg><span class="nt">my college runs on this</span></p>
     <div class="grp"><span class="yr mono">2026</span>
       <ul class="rows" id="rows-main"></ul>
     </div>
@@ -200,6 +202,22 @@
   </section>
 
   <section class="block" id="links" data-sec="Socials" style="--c:var(--green)">
+    <span class="peek pk-cat" aria-hidden="true"><span class="cl-say">psst… say hi</span><svg viewBox="0 0 64 60">
+      <g class="ct-b">
+        <g class="ct-ear ct-ear-l"><path class="ct-fur" d="M30.5 22.5 27.4 5.8l13.2 9.6z"/><path class="ct-in" d="M31.6 18.4 30 9.6l6.6 5z"/></g>
+        <g class="ct-ear ct-ear-r"><path class="ct-fur" d="M50 14.6l8.4-11.2 3.4 15z"/><path class="ct-in" d="M53 14.2l4.6-6.2 1.8 8.2z"/></g>
+        <path class="ct-fur" d="M29 31.5c0-9.6 7.6-16.5 18-16.5 7.6 0 13.6 3.4 17 8.6v19.8c-3.4 4.6-9.4 7.6-17 7.6-10.4 0-18-8-18-19.5z"/>
+        <path class="ct-str" d="M46.5 16.4v5.4M51.6 16.8l-.8 5M56.4 18.4l-1.8 4.4"/>
+        <path class="ct-muz" d="M30.2 35.4c1.4-3.6 4.6-5.6 8-5.6s6 2.2 6.6 5.4c-1 3.6-4 5.8-7.4 5.8s-6-2.2-7.2-5.6z"/>
+        <g class="ct-eyes"><rect class="ct-eye" x="34" y="23.4" width="3" height="5.6" rx="1.2"/><rect class="ct-eye" x="42" y="23.4" width="3" height="5.6" rx="1.2"/></g>
+        <path class="ct-nose" d="M35.6 32.2h3.6l-1.8 2.2z"/>
+        <path class="ct-mouth" d="M37.4 34.4c-.2 1.6-1.4 2.4-2.8 1.8M37.4 34.4c.2 1.6 1.4 2.4 2.8 1.8"/>
+        <path class="ct-blush" d="M46.4 32.6h3.6"/>
+        <path class="ct-wh" d="M31.4 33.6 19 31.2M31.2 36.4l-12 1.8M32 38.8l-10.2 4.4"/>
+        <path class="ct-paw" d="M64 44.4h-7c-3 0-4.8 2-4.8 4.8s1.8 4.8 4.8 4.8h7z"/>
+        <path class="ct-toe" d="M56.4 46.4v2.2M56.4 51.2v2"/>
+      </g>
+    </svg></span>
     <h2 class="bh"><svg class="stk" style="--r:5deg" aria-hidden="true"><use href="#s-plane"/></svg>Socials</h2>
     <p class="note l" style="top:70px;--t:-3deg"><svg class="arr" aria-hidden="true"><use href="#arr-swoop"/></svg><span class="nt">say hi!</span></p>
     <ul class="links">
@@ -213,34 +231,39 @@
   </section>
 
   <section class="block" id="about" data-sec="About" style="--c:var(--violet)">
+    <span class="peek pk-pig pk-pig-about" aria-hidden="true"><span class="cl-say">is that a bug? looks crunchy.</span><svg viewBox="0 0 64 58">
+      <ellipse class="cl-shadow" cx="32" cy="53" rx="16" ry="2.2"/>
+      <g class="pg-legs"><path d="M28 44v7.5M36 44v7.5M25.5 51.5h5M33.5 51.5h5"/></g>
+      <g class="pg-b">
+        <path class="pg-tail" d="M15 33c-5 1-9.5 3.4-12 6.6 4.6.4 9-.6 13-2.8z"/>
+        <path class="pg-body" d="M14 34c0-10 9-16 20.5-16 8 0 13 4 15 9.5 2 6-2.4 14.6-14.5 16.5-12 1.8-21-2-21-10z"/>
+        <path class="pg-wing" d="M19.5 30.5c5-4.2 14.5-5.2 20.5-2-2 6.2-9 10-18.4 9.2-3 0-4.4-4.2-2.1-7.2z"/>
+        <path class="pg-bar" d="M27 31.5l6 4M31.5 30.5l6 4"/>
+        <path class="pg-neck" d="M40.5 22c4 1 7 4 8.2 8.4"/><path class="pg-neck2" d="M39.5 25.4c3 1 5 3 6 6"/>
+        <g class="pg-head">
+          <circle class="pg-skull" cx="46" cy="16" r="7.6"/>
+          <path class="pg-beak" d="M53.2 15.4l6.4 1.6-6.2 1.9z"/><path class="pg-cere" d="M52.6 14.2c1 0 1.7.5 2 1.2"/>
+          <rect class="pg-eye" x="46.6" y="12.4" width="2.9" height="4.8" rx="1.1"/>
+          
+        </g>
+      </g>
+    </svg></span>
+    <span class="peek pk-bug" aria-hidden="true"><span class="cl-say">it works on my machine!</span><svg viewBox="0 0 64 58">
+      <ellipse class="cl-shadow" cx="33" cy="53" rx="17" ry="2.2"/>
+      <g class="bg-legs"><path d="M24 43l-4 8.5M33 44.5v7.5M42 43l4 8.5"/></g>
+      <g class="bg-b">
+        <g class="bg-ant"><path d="M12.5 26.5c-1.6-6-5-8.6-8.6-8.8M16.5 26c.4-6 3.4-9 6.6-10"/><circle cx="3.6" cy="17.7" r="1.7"/><circle cx="23.2" cy="15.9" r="1.7"/></g>
+        <path class="bg-shell" d="M17 39c0-12.5 8-21 18.5-21S54 26.5 54 39c0 4-2.6 6-6.4 6H23.4c-4 0-6.4-2-6.4-6z"/>
+        <path class="bg-hi" d="M23 27c3-4.6 7.4-6.8 12-7"/>
+        <path class="bg-split" d="M35.5 18.5V45"/>
+        <circle class="bg-spot" cx="28" cy="34" r="2.6"/><circle class="bg-spot" cx="44" cy="31" r="2.2"/><circle class="bg-spot" cx="42.5" cy="39.5" r="1.8"/>
+        <circle class="bg-head" cx="15.5" cy="34" r="7.4"/>
+        <g class="bg-eyes"><rect class="bg-eye" x="10.4" y="30" width="2.7" height="5" rx="1.1"/><rect class="bg-eye" x="15.6" y="30" width="2.7" height="5" rx="1.1"/></g>
+        <path class="bg-sweat" d="M22.5 26.5c-1 1.6-1.2 2.8 0 3.4 1.2-.6 1-1.8 0-3.4z"/>
+      </g>
+    </svg></span>
     <h2 class="bh"><svg class="stk" style="--r:-6deg" aria-hidden="true"><use href="#s-note"/></svg>About</h2>
-    <div class="greet-row"><p class="greet" id="greet">Hello!</p><div class="lost sm" role="button" tabindex="0" aria-label="A small blob holding a sign. Click it." data-say="hi!|hello|bye!|hi!"><svg class="lost-svg" viewBox="0 0 132 140" aria-hidden="true">
-  <ellipse class="shadow" cx="50" cy="131" rx="34" ry="5"/>
-  <g class="lb">
-    <g class="sign">
-      <path d="M86 46 L92 124" class="stick"/>
-      <path d="M60 18 L118 13 L121 47 L63 52 Z" class="board"/>
-      <path d="M66 22 L113 18" class="board-hi"/>
-      <text class="sign-t" x="91" y="40" text-anchor="middle" transform="rotate(-5 91 34)">hi!</text>
-    </g>
-    <path class="body" d="M20 84c-3-20 9-38 30-40 22-2 37 12 38 33 1 15-3 30-12 38-10 9-34 10-46 3-9-5-9-20-10-34z"/>
-    <path class="body-hi" d="M32 58c5-5 11-7 17-7"/>
-    <path class="arm" d="M80 86c4-2 7-4 9-8"/>
-    <circle class="hand" cx="89.5" cy="77" r="4.2"/>
-    <path class="arm" d="M24 92c-5 1-8 4-9 8"/>
-    <g class="eyes">
-      <ellipse class="eye" cx="40" cy="76" rx="6.2" ry="7"/>
-      <ellipse class="eye" cx="62" cy="75" rx="6.2" ry="7"/>
-      <g class="pupils"><circle cx="40.5" cy="77" r="3"/><circle cx="62.5" cy="76" r="3"/></g>
-      <g class="lids"><ellipse cx="40" cy="76" rx="6.6" ry="7.4"/><ellipse cx="62" cy="75" rx="6.6" ry="7.4"/></g>
-    </g>
-    <ellipse class="blush" cx="31" cy="90" rx="5" ry="2.6"/>
-    <ellipse class="blush" cx="71" cy="89" rx="5" ry="2.6"/>
-    <path class="mouth" d="M46 92c3 3 8 3 11 0"/>
-    <path class="foot" d="M34 118c-4 0-7 3-6 5 1 2 9 2 11-1"/>
-    <path class="foot" d="M62 118c4 0 7 3 6 5-1 2-9 2-11-1"/>
-  </g>
-</svg></div></div>
+    <div class="greet-row"><p class="greet" id="greet">Hello!</p></div>
     <p class="txt">I'm KV, a computer science student in Mumbai (B.Tech, 2025 to 2029). The degree is cybersecurity and computer networking, on purpose. A program should say what it keeps: what it stores, what it sends, and what it can finish without calling home.</p>
     <p class="txt">Java, Python and C++ settle the structure. JavaScript and TypeScript take over once the work lives in a browser.</p>
   </section>
@@ -272,14 +295,23 @@
   </section>
 
   <section class="block" id="tapes-sec" data-sec="On repeat" style="--c:var(--orange)">
-    <span class="peek pk-tom" aria-hidden="true"><svg viewBox="0 0 64 58">
-      <path class="ink-leg" d="M26 46v9M38 46v9"/>
-      <g class="pk-b"><path class="tm-body" d="M32 14c-14 0-24 9-24 20s10 14 24 14 24-3 24-14-10-20-24-20z"/>
-      <path class="tm-cal" d="M32 15l-8-2 5-3-3-5 6 3 1-6 2 6 6-3-3 5 6 2-7 2z"/>
-      <path class="hp-band" d="M9 30C9 10 55 10 55 30"/><rect class="hp-cup" x="4" y="26" width="8" height="12" rx="3"/><rect class="hp-cup" x="52" y="26" width="8" height="12" rx="3"/>
-      <path class="pk-shut" d="M23 30c2 2 5 2 7 0M34 30c2 2 5 2 7 0"/>
-      <path class="pk-mouth" d="M29 37c2 2 4 2 6 0"/></g>
-      <path class="note-fly n1" d="M50 6v8M50 6l5-2v8"/><path class="note-fly n2" d="M12 4v7"/>
+    <span class="peek pk-tom" aria-hidden="true"><span class="cl-say tm-say">press play, I dare you</span><svg viewBox="0 0 64 58">
+      <ellipse class="cl-shadow" cx="32" cy="53" rx="17" ry="2.4"/>
+      <g class="tm-legs"><path d="M25.5 44.5v7.5M38.5 44.5v7.5"/></g>
+      <g class="tm-b">
+        <path class="hp-band" d="M9.5 30C9.5 7.5 54.5 7.5 54.5 30"/><path class="hp-band-in" d="M9.5 30C9.5 7.5 54.5 7.5 54.5 30"/>
+        <path class="tm-body" d="M32 13.5c-13.6 0-23.6 8.4-23.6 19.2 0 9.6 9 14.4 23.6 14.4s23.6-4.8 23.6-14.4C55.6 21.9 45.6 13.5 32 13.5z"/>
+        <path class="tm-hi" d="M16.5 24c2.4-3 6-5.1 10-5.7"/>
+        <path class="tm-stem" d="M32 13.5V8.5"/>
+        <path class="tm-cal" d="M32 15.5l-7.5-1.6 4.6-2.8-2.6-4.4 5.5 2.6 1-5.4 1.8 5.4 5.6-2.4-2.8 4.4 5.4 2-7 2.4z"/>
+        <g class="tm-eyes"><rect class="tm-eye" x="24.6" y="25.5" width="3.4" height="6.8" rx="1.2"/><rect class="tm-eye" x="36" y="25.5" width="3.4" height="6.8" rx="1.2"/></g>
+        <path class="tm-cheek" d="M19.6 35h3.2M41.2 35h3.2"/>
+        <path class="tm-mouth" d="M29.5 36.6c1.6 1.8 3.4 1.8 5 0"/>
+        <rect class="hp-cup" x="4.4" y="24.5" width="8.4" height="13.4" rx="3.2"/><rect class="hp-cup" x="51.2" y="24.5" width="8.4" height="13.4" rx="3.2"/>
+        <circle class="hp-led" cx="8.6" cy="31.2" r="1.5"/><circle class="hp-led" cx="55.4" cy="31.2" r="1.5"/>
+      </g>
+      <path class="note-fly n1" d="M50 6v7M50 6l5-2v7"/><circle class="note-fly-h n1" cx="48.6" cy="13" r="1.6"/><circle class="note-fly-h n1" cx="53.6" cy="11" r="1.6"/>
+      <path class="note-fly n2" d="M13 4v7"/><circle class="note-fly-h n2" cx="11.6" cy="11" r="1.6"/>
     </svg></span>
     <h2 class="bh"><svg class="stk" style="--r:-6deg" aria-hidden="true"><use href="#s-tape"/></svg>On repeat <span class="hint mono">pick a song</span></h2>
     <p class="note r" style="top:120px;--t:-3deg"><svg class="arr" aria-hidden="true"><use href="#arr-loop"/></svg><span class="nt">what plays while I code</span></p>
@@ -287,9 +319,31 @@
   </section>
 
   <section class="block" id="arcade-sec" data-sec="Arcade" style="--c:var(--pink)">
-    <span class="peek pk-crit" aria-hidden="true"><svg viewBox="-.2 -.2 11.4 9.4"><circle cx="3.5" cy="0.5" r=".43"/><circle cx="4.5" cy="0.5" r=".43"/><circle cx="5.5" cy="0.5" r=".43"/><circle cx="6.5" cy="0.5" r=".43"/><circle cx="7.5" cy="0.5" r=".43"/><circle cx="2.5" cy="1.5" r=".43"/><circle cx="3.5" cy="1.5" r=".43"/><circle cx="4.5" cy="1.5" r=".43"/><circle cx="5.5" cy="1.5" r=".43"/><circle cx="6.5" cy="1.5" r=".43"/><circle cx="7.5" cy="1.5" r=".43"/><circle cx="8.5" cy="1.5" r=".43"/><circle cx="1.5" cy="2.5" r=".43"/><circle cx="2.5" cy="2.5" r=".43"/><circle cx="3.5" cy="2.5" r=".43"/><circle cx="4.5" cy="2.5" r=".43"/><circle cx="5.5" cy="2.5" r=".43"/><circle cx="6.5" cy="2.5" r=".43"/><circle cx="7.5" cy="2.5" r=".43"/><circle cx="8.5" cy="2.5" r=".43"/><circle cx="9.5" cy="2.5" r=".43"/><circle cx="1.5" cy="3.5" r=".43"/><circle cx="2.5" cy="3.5" r=".43"/><circle cx="4.5" cy="3.5" r=".43"/><circle cx="5.5" cy="3.5" r=".43"/><circle cx="6.5" cy="3.5" r=".43"/><circle cx="8.5" cy="3.5" r=".43"/><circle cx="9.5" cy="3.5" r=".43"/><circle cx="0.5" cy="4.5" r=".43"/><circle cx="1.5" cy="4.5" r=".43"/><circle cx="2.5" cy="4.5" r=".43"/><circle cx="4.5" cy="4.5" r=".43"/><circle cx="5.5" cy="4.5" r=".43"/><circle cx="6.5" cy="4.5" r=".43"/><circle cx="8.5" cy="4.5" r=".43"/><circle cx="9.5" cy="4.5" r=".43"/><circle cx="10.5" cy="4.5" r=".43"/><circle cx="0.5" cy="5.5" r=".43"/><circle cx="1.5" cy="5.5" r=".43"/><circle cx="2.5" cy="5.5" r=".43"/><circle cx="3.5" cy="5.5" r=".43"/><circle cx="4.5" cy="5.5" r=".43"/><circle cx="5.5" cy="5.5" r=".43"/><circle cx="6.5" cy="5.5" r=".43"/><circle cx="7.5" cy="5.5" r=".43"/><circle cx="8.5" cy="5.5" r=".43"/><circle cx="9.5" cy="5.5" r=".43"/><circle cx="10.5" cy="5.5" r=".43"/><circle cx="0.5" cy="6.5" r=".43"/><circle cx="1.5" cy="6.5" r=".43"/><circle cx="2.5" cy="6.5" r=".43"/><circle cx="3.5" cy="6.5" r=".43"/><circle cx="4.5" cy="6.5" r=".43"/><circle cx="5.5" cy="6.5" r=".43"/><circle cx="6.5" cy="6.5" r=".43"/><circle cx="7.5" cy="6.5" r=".43"/><circle cx="8.5" cy="6.5" r=".43"/><circle cx="9.5" cy="6.5" r=".43"/><circle cx="10.5" cy="6.5" r=".43"/><circle cx="0.5" cy="7.5" r=".43"/><circle cx="2.5" cy="7.5" r=".43"/><circle cx="4.5" cy="7.5" r=".43"/><circle cx="6.5" cy="7.5" r=".43"/><circle cx="8.5" cy="7.5" r=".43"/><circle cx="10.5" cy="7.5" r=".43"/><circle cx="1.5" cy="8.5" r=".43"/><circle cx="3.5" cy="8.5" r=".43"/><circle cx="5.5" cy="8.5" r=".43"/><circle cx="7.5" cy="8.5" r=".43"/><circle cx="9.5" cy="8.5" r=".43"/></svg></span>
+    <span class="peek pk-auto" aria-hidden="true"><span class="cl-say">beep beep! pick a game</span><svg viewBox="0 0 84 64">
+      <ellipse class="cl-shadow" cx="42" cy="59" rx="33" ry="2.6"/>
+      <g class="au-b">
+        <g class="au-wheel au-rear"><circle cx="62" cy="51" r="7.4"/><circle class="au-hub" cx="62" cy="51" r="2.6"/><path class="au-spoke" d="M62 45.4v11.2M56.4 51h11.2"/></g>
+        <path class="au-low" d="M11 50.5c-.6-7.4 2.2-12.4 8.4-14.2l12-1.4 3.6 5.6h34.4c3.4 0 5.6 2.4 5.6 5.8v4.2z"/>
+        <path class="au-trim" d="M35.6 45.6h38.2"/>
+        <path class="au-top" d="M19.2 36.2C20.4 21.4 28 12.6 41 12l19.4-.2c7.6 0 13.4 4.6 13.4 12.2v16.4H35z"/>
+        <path class="au-roofline" d="M27 15.6c3.8-2.2 8.4-3.2 14-3.4l19.4-.2c4 0 7.6 1.2 10 3.4"/>
+        <path class="au-door" d="M39.6 18.6h20.2c3.2 0 5 1.8 5 5v16.8H38.2z"/>
+        <path class="au-seat" d="M43 33.4h18.6M57.8 33.4v-6.6c0-1.6 1-2.6 2.6-2.6"/>
+        <path class="au-glass" d="M22.6 35.2c1.2-9 5.4-14.6 12.6-15.6v15.6z"/>
+        <path class="au-shine" d="M26 31.6c.8-4.6 2.8-7.6 5.6-9"/>
+        <g class="au-eyes"><rect class="au-eye" x="26.2" y="24.6" width="2.8" height="5" rx="1.1"/><rect class="au-eye" x="31.2" y="24.6" width="2.8" height="5" rx="1.1"/></g>
+        <path class="au-smile" d="M27.4 31.6c1.4 1.2 3.2 1.2 4.6 0"/>
+        <path class="au-mirror-s" d="M22.4 25.8l-4.6-3.4"/><ellipse class="au-mirror" cx="16.6" cy="21.6" rx="2.2" ry="1.6"/>
+        <path class="au-fender" d="M8.6 51c0-6.6 4.4-11 10-11s10 4.4 10 11"/>
+        <g class="au-wheel"><circle cx="18.6" cy="52" r="6.6"/><circle class="au-hub" cx="18.6" cy="52" r="2.3"/></g>
+        <circle class="au-lamp-glow" cx="13.6" cy="40.6" r="5.4"/><circle class="au-lamp" cx="13.6" cy="40.6" r="2.9"/>
+        <rect class="au-plate" x="7.6" y="45.2" width="9.4" height="3.8" rx=".8"/>
+        <g class="au-charm"><path d="M20.4 36.4v6.4"/><circle class="au-lemon" cx="20.4" cy="44.2" r="1.7"/><path class="au-chilli" d="M19.6 45.8c-.4 2.6-.2 4.2.6 5.4M21.2 45.8c.6 2.4.6 4 0 5.2"/></g>
+        <path class="au-meter" d="M36.4 34.4h3.6v-4.2h-3.6z"/>
+      </g>
+    </svg></span>
     <p class="note r" style="top:60px;--t:-3deg"><svg class="arr" aria-hidden="true"><use href="#arr-swoop"/></svg><span class="nt">play a game</span></p>
-    <h2 class="bh"><svg class="stk" style="--r:5deg" aria-hidden="true"><use href="#s-blocks"/></svg>Arcade <span class="hint mono">pick a cartridge</span></h2>
+    <h2 class="bh"><svg class="stk" style="--r:5deg" aria-hidden="true"><use href="#s-blocks"/></svg>Arcade <span class="hint mono">pick a game</span></h2>
     <div class="arcade" id="arcade"></div>
   </section>
 
@@ -305,6 +359,23 @@
   </section>
 
   <section class="block" id="support" data-sec="Support" style="--c:var(--pink)">
+    <span class="peek pk-piggy" aria-hidden="true"><span class="cl-say">every coin helps!</span><svg viewBox="0 0 66 60">
+      <ellipse class="cl-shadow" cx="33" cy="55" rx="19" ry="2.4"/>
+      <g class="pb-coin"><circle cx="33" cy="6" r="4.2"/><path d="M33 3.8v4.4"/></g>
+      <g class="pb-b">
+        <path class="pb-leg" d="M18 42v8.4h5V44M41 44v6.4h5V42"/>
+        <path class="pb-tail" d="M52 31c4-1.6 6 1.6 4 3.2-1.8 1.4-3.6-1-1.6-2.6 1.6-1.2 3.6-1 4.6.4"/>
+        <path class="pb-body" d="M12.6 30c0-10.4 9-17 20.6-17 12.4 0 20.8 6.8 20.8 17 0 9.6-8.4 15.4-20.8 15.4-12.2 0-20.6-5.8-20.6-15.4z"/>
+        <path class="pb-hi" d="M19 22.4c3.4-3.4 8.2-5.2 13.4-5.4"/>
+        <path class="pb-ear" d="M17.4 17.2l-1.6-7.4 7.4 3.6z"/><path class="pb-ear" d="M42.4 13.4l6.6-3.8-.8 7.6z"/>
+        <path class="pb-slot" d="M28.6 13.6h9"/>
+        <ellipse class="pb-snout" cx="12.8" cy="30.4" rx="4.4" ry="5.4"/>
+        <path class="pb-nose" d="M11.6 28.6v1.8M14 28.6v1.8"/>
+        <g class="pb-eyes"><rect class="pb-eye" x="20.6" y="22" width="2.8" height="5" rx="1.1"/><rect class="pb-eye" x="27.2" y="22" width="2.8" height="5" rx="1.1"/></g>
+        <path class="pb-cheek" d="M20 31.4h3.2M29.4 31.4h3.2"/>
+        <path class="pb-mouth" d="M22.6 34.2c1.4 1.2 3 1.2 4.4 0"/>
+      </g>
+    </svg></span>
     <h2 class="bh"><svg class="stk" style="--r:-5deg" aria-hidden="true"><use href="#s-cup"/></svg>Support</h2>
     <p class="note r" style="top:84px;--t:2deg"><svg class="arr" aria-hidden="true"><use href="#arr-zig"/></svg><span class="nt">coffee keeps the side projects alive</span></p>
     <p class="txt">Everything here is free and open source. If Foyer or Aayam saved you some time, you can help keep them going.</p>
@@ -323,21 +394,16 @@
   </section>
 
   <footer class="foot">
-    <p class="sign">thanks for scrolling all the way down.</p>
+    <canvas id="sea" role="img" aria-label="The Bandra–Worli Sea Link in pixel art, by day or night as it is in Mumbai. You can drag the moon (or the sun) anywhere."></canvas>
+    <blockquote class="fq"><p>Simplicity is prerequisite for reliability.</p><cite class="mono">Edsger W. Dijkstra</cite></blockquote>
+    <div class="frow">
+      <div class="fsong" id="fsong"><span class="fs-art"><img alt="" id="fs-img" decoding="async"><i class="fs-dot" aria-hidden="true"></i></span>
+        <span class="fs-t"><b id="fs-title">…</b><span id="fs-sub">on repeat</span></span></div>
+      <p class="now" id="now"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-github"/></svg><span class="nw mono" id="now-t">checking GitHub…</span></p>
+    </div>
+    <p class="made mono">Made with &lt;3 and lots of coffee. <svg class="stk sm made-cup" aria-hidden="true"><use href="#s-cup"/></svg></p>
     <div class="scene">
-      <canvas id="sea" role="img" aria-label="The Bandra–Worli Sea Link at night, drawn in dots"></canvas>
-      <p class="note in"><svg class="stk sm" style="--r:-10deg" aria-hidden="true"><use href="#s-moon"/></svg>Bandra–Worli Sea Link at night, in dots</p>
-    </div>
-    <div class="fmeta">
-      <blockquote class="fq"><p>“Simplicity is prerequisite for reliability.”</p><cite class="mono">Edsger W. Dijkstra</cite></blockquote>
-      <div class="frow">
-        <p class="hi" title="Visits in the last 60 days, from Cloudflare Web Analytics">Say hi to <b class="roll" id="hi-n" aria-live="polite">…</b> people<small>who stopped by in the last 60 days</small></p>
-        <p class="now" id="now"><span class="mono lbl"><i class="pulse" aria-hidden="true"></i>what I’m doing now</span><span class="nw" id="now-t">checking GitHub…</span></p>
-      </div>
-    </div>
-    <div class="fline">
-      <span class="mono dim">© 2026 KV · Mumbai · <a href="#insights">insights</a></span>
-      <span class="mono dim">Press <kbd>⌘</kbd><kbd>K</kbd> to jump</span>
+      <p class="hi-note" title="Everyone who has visited this site, from Cloudflare Web Analytics"><svg class="hn-arr" viewBox="0 0 60 70" aria-hidden="true"><path d="M8 66C4 46 14 26 38 10"/><path d="M27 11l11-1-1 11"/></svg><span class="hn-t"><b class="roll" id="hi-n" aria-live="polite">…</b> people crossed this bridge</span></p>
     </div>
   </footer>
 </div>

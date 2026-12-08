@@ -23,10 +23,19 @@ async function traffic() {
     box.innerHTML = `<div class="empty">${chartSVG(fake, true)}<p class="empty-note">Visitor numbers show up here once Cloudflare Web Analytics has data.</p></div>`;
     return;
   }
-  const days = data.days.slice(-30), prev = data.days.slice(0, -30);
-  const now = data.now, before = data.before;
+  let days = data.days.slice(-30);
+  const prev = data.days.slice(0, -30);
+  // a young site: start the chart on the first day anyone came, not on a run of empty days
+  const first = days.findIndex(d => d.views || d.visits);
+  const young = data.days.findIndex(d => d.views || d.visits) > 0;   // nothing before the first visit → no fair comparison yet
+  if (first > 0 && days.length - first >= 3) {
+    days = days.slice(first);
+    const hint = $('#insights .bh .hint');
+    if (hint) hint.textContent = `since ${short(days[0].date)}`;
+  }
+  const now = data.now, before = young ? { visits: 0, views: 0 } : data.before;
   const best = days.reduce((a, d) => d.views > a.views ? d : a, days[0]);
-  const prevBest = prev.reduce((a, d) => Math.max(a, d.views), 0);
+  const prevBest = young ? 0 : prev.reduce((a, d) => Math.max(a, d.views), 0);
   const ppv = now.visits ? now.views / now.visits : 0, ppvB = before.visits ? before.views / before.visits : 0;
   box.innerHTML = `
     <div class="tr-stats">
@@ -60,24 +69,56 @@ function smooth(pts) {
   return d;
 }
 const G = { W: 640, H: 230, L: 4, R: 4, T: 34, B: 24 };
+// hand-drawn look: a steady pseudo-random wobble, so the chart looks the same on every load
+const wob = (k, amp) => (Math.sin(k * 12.9898) * 43758.5453 % 1) * amp;
+// a ruled line drawn by hand: a slight bow and wobble, and it overshoots its ends a little
+function handLine(x0, y0, x1, y1, seed) {
+  const n = Math.max(2, Math.round(Math.abs(x1 - x0) / 40)), bow = wob(seed, 1.6);
+  let d = `M${(x0 - 2 + wob(seed + 1, 3)).toFixed(1)} ${(y0 + wob(seed + 2, 1)).toFixed(1)}`;
+  for (let i = 1; i <= n; i++) {
+    const f = i / n, x = x0 + (x1 - x0) * f + (i === n ? 2 + wob(seed + 3, 3) : 0), y = y0 + (y1 - y0) * f + Math.sin(f * Math.PI) * bow + wob(seed + i * 7, 0.7);
+    d += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
+  }
+  return d;
+}
+// the same points, nudged a touch: drawn over the main line, it reads as a second pen stroke
+const jitter = (pts, seed) => pts.map(([x, y], i) => [x + wob(seed + i * 3, 1.4) - 0.7, y + wob(seed + i * 5, 2.2) - 1.1]);
+// a ring around the best day, drawn in one go and not quite closed
+function handRing(cx, cy, r, seed) {
+  let d = '';
+  for (let i = 0; i <= 26; i++) {
+    const a = -0.6 + (i / 24) * Math.PI * 2, rr = r + wob(seed + i, 1.4) - 0.7 + i * 0.08;
+    d += `${i ? ' L' : 'M'}${(cx + Math.cos(a) * rr * 1.15).toFixed(1)} ${(cy + Math.sin(a) * rr).toFixed(1)}`;
+  }
+  return d;
+}
+// the drawn line is a 3-day average so a few visits don't zigzag; hover still shows each day's real numbers
+const avg3 = (days, key) => days.map((d, i) => {
+  const w = days.slice(Math.max(0, i - 1), i + 2);
+  return w.reduce((a, z) => a + z[key], 0) / w.length;
+});
+const scale = days => Math.max(...avg3(days, 'views'), 1) * 1.15;
 const gx = (i, n) => G.L + i * (G.W - G.L - G.R) / Math.max(1, n - 1);
 
 function chartSVG(days, ghost) {
   const { W, H, L, R, T, B } = G, n = days.length;
-  const max = Math.max(...days.map(d => d.views), 1) * 1.08;
+  const max = ghost ? Math.max(...days.map(d => d.views), 1) * 1.08 : scale(days);
   const y = v => T + (H - T - B) * (1 - v / max);
-  const pts = key => days.map((d, i) => [gx(i, n), y(d[key])]);
+  const sv = ghost ? days.map(d => d.visits) : avg3(days, 'visits'), sp = ghost ? days.map(d => d.views) : avg3(days, 'views');
+  const pts = key => (key === 'views' ? sp : sv).map((v, i) => [gx(i, n), y(v)]);
   const pv = smooth(pts('views')), vv = smooth(pts('visits'));
+  const pv2 = smooth(jitter(pts('views'), 11)), vv2 = smooth(jitter(pts('visits'), 29));
   const area = `${pv} L${gx(n - 1, n)} ${H - B} L${gx(0, n)} ${H - B} Z`;
   let bi = 0; days.forEach((d, i) => { if (d.views > days[bi].views) bi = i; });
-  const bx = gx(bi, n), by = y(days[bi].views), anchor = bx < 90 ? 'start' : bx > W - 90 ? 'end' : 'middle';
-  const ticks = ghost ? '' : days.map((d, i) => (i % 7 === 2 || i === n - 1) && !(i !== n - 1 && i > n - 5) ? `<text x="${gx(i, n)}" y="${H - 6}" text-anchor="${i === n - 1 ? 'end' : 'middle'}">${short(d.date)}</text>` : '').join('');
-  return `<svg class="chart${ghost ? ' ghost' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ghost ? 'Empty chart' : 'Visits and page views per day for the last 30 days'}">
+  const bx = gx(bi, n), by = y(sp[bi]), anchor = bx < 90 ? 'start' : bx > W - 90 ? 'end' : 'middle';
+  const every = n > 20 ? 7 : n > 10 ? 4 : 2;
+  const ticks = ghost ? '' : days.map((d, i) => (i % every === 0 || i === n - 1) && !(i !== n - 1 && i > n - every + 1) ? `<text x="${gx(i, n)}" y="${H - 6}" text-anchor="${i === n - 1 ? 'end' : 'middle'}">${short(d.date)}</text>` : '').join('');
+  return `<svg class="chart${ghost ? ' ghost' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ghost ? 'Empty chart' : `Visits and page views per day, ${short(days[0].date)} to ${short(days[n - 1].date)}`}">
     <defs><linearGradient id="trfade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".16"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
-    <g class="grid">${[0.33, 0.66].map(f => `<path d="M${L} ${(T + (H - T - B) * f).toFixed(1)} H${W - R}"/>`).join('')}<path d="M${L} ${H - B} H${W - R}" class="base"/></g>
+    <g class="grid">${[0.33, 0.66].map((f, k) => { const gy = T + (H - T - B) * f; return `<path d="${handLine(L, gy, W - R, gy, 40 + k * 9)}"/>`; }).join('')}<path d="${handLine(L, H - B, W - R, H - B, 77)}" class="base"/></g>
     <path class="area" d="${area}"/>
-    <path class="ln lp" d="${pv}"/><path class="ln lv" d="${vv}"/>
-    ${ghost ? '' : `<g class="best"><path d="M${bx} ${by} V${T - 8}"/><text x="${bx}" y="${T - 14}" text-anchor="${anchor}">Best day <tspan>${days[bi].views}</tspan></text><circle cx="${bx}" cy="${by}" r="3.5"/></g>`}
+    <g class="pen"><path class="ln lp" d="${pv}"/><path class="ln lp sk" d="${pv2}"/><path class="ln lv" d="${vv}"/><path class="ln lv sk" d="${vv2}"/></g>
+    ${ghost ? '' : `<g class="best"><path d="M${bx} ${(by - 8).toFixed(1)} Q${(bx + 1.6).toFixed(1)} ${((by + T) / 2).toFixed(1)} ${(bx - 0.6).toFixed(1)} ${T - 8}"/><text x="${bx}" y="${T - 14}" text-anchor="${anchor}">Best day <tspan>${days[bi].views}</tspan></text><circle cx="${bx}" cy="${by}" r="3"/><path class="ring" d="${handRing(bx, by, 7, 5)}"/></g>`}
     <g class="xt">${ticks}</g>
     <path class="guide" d="M0 ${T} V${H - B}" style="opacity:0"/>
     <circle class="dot dv" r="4" cx="-9" cy="-9"/><circle class="dot dp" r="4" cx="-9" cy="-9"/>
@@ -87,7 +128,8 @@ function chartSVG(days, ghost) {
 function hover(box, days) {
   const svg = $('.chart', box), tip = $('.gh-tip', box), guide = $('.guide', svg), dv = $('.dv', svg), dp = $('.dp', svg);
   const wrap = $('.tr-chart', box), n = days.length;
-  const max = Math.max(...days.map(d => d.views), 1) * 1.08, y = v => G.T + (G.H - G.T - G.B) * (1 - v / max);
+  const max = scale(days), y = v => G.T + (G.H - G.T - G.B) * (1 - v / max);
+  const sv = avg3(days, 'visits'), sp = avg3(days, 'views');
   let lastI = -1;
   svg.addEventListener('pointermove', e => {
     const r = svg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width * G.W;
@@ -95,7 +137,7 @@ function hover(box, days) {
     if (i === lastI) return; lastI = i;
     const x = gx(i, n), d = days[i];
     guide.setAttribute('d', `M${x} ${G.T} V${G.H - G.B}`); guide.style.opacity = 1; svg.classList.add('hov');
-    dv.setAttribute('cx', x); dv.setAttribute('cy', y(d.visits)); dp.setAttribute('cx', x); dp.setAttribute('cy', y(d.views));
+    dv.setAttribute('cx', x); dv.setAttribute('cy', y(sv[i])); dp.setAttribute('cx', x); dp.setAttribute('cy', y(sp[i]));
     tip.innerHTML = `<b>${short(d.date)}</b> · ${d.visits} visit${d.visits === 1 ? '' : 's'} · ${d.views} view${d.views === 1 ? '' : 's'}`;
     tip.hidden = false;
     const bw = wrap.getBoundingClientRect().width;

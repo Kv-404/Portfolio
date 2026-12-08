@@ -1,7 +1,7 @@
-/* KV — Arcade: a small dark handheld with four games: Snake, Type race, Whack-a-tomato and Reaction.
+/* KV — Arcade: four small games drawn in the page's pen style: Snake, Dot Dash, Type race and Reaction.
    Fills <div class="arcade" id="arcade">. Needs common.js (window.KV) loaded first.
    Keys are only taken while a game has focus, so the page scrolls as usual otherwise.
-   Bests are saved in this browser only (snake-best, type-best, whack-best, react-best). */
+   Bests are saved in this browser only (snake-best, dash-best, type-best, react-best). */
 (() => {
 'use strict';
 
@@ -23,30 +23,28 @@ const ICON = {
   arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5l6 8.5H6z"/></svg>',
 };
 
-// the site's tomato, small, with a normal face and a knocked-out one
-const TOMATO = `<svg class="ac-tom" viewBox="4 1 56 50" aria-hidden="true">
-  <path class="tb" d="M32 14c-14 0-24 9-24 20s10 14 24 14 24-3 24-14-10-20-24-20z"/>
-  <path class="tc" d="M32 15l-8-2 5-3-3-5 6 3 1-6 2 6 6-3-3 5 6 2-7 2z"/>
-  <g class="f1"><circle cx="25" cy="30" r="2.3"/><circle cx="39" cy="30" r="2.3"/><path d="M29 37c2 2 4 2 6 0"/></g>
-  <g class="f2"><path d="M22.5 27.5l5 5M27.5 27.5l-5 5M36.5 27.5l5 5M41.5 27.5l-5 5M28 39.5c2-2 6-2 8 0"/></g>
-</svg>`;
-
 /* what each cartridge shows under its name */
 const BEST = {
   snake: ['snake-best', v => `best ${v}`],
+  dash: ['dash-best', v => `best ${v}`],
   type: ['type-best', v => `best ${v} wpm`],
-  whack: ['whack-best', v => `best ${v}`],
   react: ['react-best', v => `best ${v} ms`],
 };
-const cart = (id, name, sel) => `<button class="ac-cart" type="button" role="tab" id="ac-t-${id}" aria-controls="ac-p-${id}" aria-selected="${sel}"${sel ? '' : ' tabindex="-1"'} data-game="${id}"><span class="ac-lbl">${name}</span><span class="ac-sr">, </span><small class="ac-cb mono"></small></button>`;
+// game cards: a small pen drawing of each game, its name and your best
+const ART = {
+  snake: '<path class="ln" d="M8 30c6 0 6-10 12-10s6 10 12 10 6-10 12-10"/><circle class="hd" cx="46" cy="20" r="3.4"/><circle class="fd" cx="54" cy="31" r="2.4"/>',
+  dash: '<path class="ln" d="M6 9h52v30H6zM18 9v10M46 39V29M6 24h10M48 24h10M24 24h16"/><circle class="fd" cx="12" cy="16" r="1.6"/><circle class="fd" cx="31" cy="16" r="1.6"/><circle class="fd" cx="52" cy="16" r="1.6"/><circle class="fd" cx="12" cy="32" r="1.6"/><circle class="fd" cx="31" cy="32" r="1.6"/><circle class="hd" cx="40" cy="32" r="3.2"/>',
+  type: '<rect class="ln" x="6" y="12" width="52" height="26" rx="4"/><path class="ln" d="M12 19h4M20 19h4M28 19h4M36 19h4M44 19h4M52 19h1M14 26h4M22 26h4M30 26h4M38 26h4M46 26h4M20 32h24"/><path class="hd" d="M44 6l4 4"/>',
+  react: '<circle class="ln" cx="32" cy="26" r="13"/><path class="ln" d="M32 26v-8M32 26l6 4M28 9h8M32 9v4"/><path class="fd" d="M47 13l4-3M49 19l5-1"/>',
+};
+const cart = (id, name, sel) => `<button class="ac-cart" type="button" role="tab" id="ac-t-${id}" aria-controls="ac-p-${id}" aria-selected="${sel}"${sel ? '' : ' tabindex="-1"'} data-game="${id}"><svg class="ac-art" viewBox="0 0 64 44" aria-hidden="true">${ART[id]}</svg><span class="ac-lbl">${name}</span><span class="ac-sr">, </span><small class="ac-cb mono"></small></button>`;
 const hud = (name, score) => `<div class="ac-hud mono"><i class="ac-led"></i><span>${name}</span><span class="ac-score">${score}</span></div>`;
 const msgBox = '<div class="ac-msg"><p class="ac-big"></p><p class="ac-small mono"></p><p class="ac-hand"></p></div>';
 const aBtn = (cls, label, icon, text) => `<div class="ac-ab"><button class="ac-btn ${cls}" type="button" aria-label="${label}">${icon}</button><span class="ac-btn-l mono" aria-hidden="true">${text}</span></div>`;
-const holes = Array.from({ length: 9 }, (_, i) => `<div class="ac-hole" data-i="${i}"><i class="ac-pit"></i><div class="ac-mole">${TOMATO}</div>${coarse ? '' : `<span class="ac-key mono">${i + 1}</span>`}</div>`).join('');
 
 root.innerHTML = `
   <div class="ac-carts" role="tablist" aria-label="Pick a game">
-    ${cart('snake', 'Snake', true)}${cart('type', 'Type race', false)}${cart('whack', 'Whack', false)}${cart('react', 'Reaction', false)}
+    ${cart('snake', 'Snake', true)}${cart('dash', 'Dot Dash', false)}${cart('type', 'Type race', false)}${cart('react', 'Reaction', false)}
   </div>
   <div class="ac-con">
     <svg class="ac-ink" aria-hidden="true"><path/></svg>
@@ -60,18 +58,39 @@ root.innerHTML = `
         </div>
       </div>
       <div class="ac-ctrls">
-        <div class="ac-pad" role="group" aria-label="Direction pad">
+        ${coarse ? `<div class="ac-pad" role="group" aria-label="Direction pad">
           <i class="ac-pad-c" aria-hidden="true"></i>
           <button class="ac-dir u" type="button" data-dir="up" aria-label="Up">${ICON.arrow}</button>
           <button class="ac-dir l" type="button" data-dir="left" aria-label="Left">${ICON.arrow}</button>
           <button class="ac-dir r" type="button" data-dir="right" aria-label="Right">${ICON.arrow}</button>
           <button class="ac-dir d" type="button" data-dir="down" aria-label="Down">${ICON.arrow}</button>
-        </div>
-        <div class="ac-grill" aria-hidden="true"></div>
+        </div>` : '<p class="ac-tip">eat the dots. tomatoes are worth more.</p>'}
         ${aBtn('s-go', 'Start game', ICON.play, 'start')}
       </div>
       <p class="ac-help" id="ac-snake-help">${coarse ? 'Swipe on the screen or use the pad. Tap Start to pause.' : 'Arrow keys or WASD to steer. Space to start or pause.'}</p>
       <p class="ac-sr s-live" aria-live="polite"></p>
+    </div>
+
+    <div class="ac-panel" role="tabpanel" id="ac-p-dash" aria-labelledby="ac-t-dash" hidden>
+      <div class="ac-bezel">
+        ${hud('dot dash', 'score <b class="d-score">0</b> · lives <b class="d-lives">3</b> · best <b class="d-best">0</b>')}
+        <div class="ac-screen ac-board ac-dash" tabindex="0" role="application" aria-roledescription="game" aria-label="Dot Dash maze" aria-describedby="ac-dash-help">
+          <canvas aria-hidden="true"></canvas>
+          ${msgBox}
+        </div>
+      </div>
+      <div class="ac-ctrls">
+        ${coarse ? `<div class="ac-pad" role="group" aria-label="Direction pad">
+          <i class="ac-pad-c" aria-hidden="true"></i>
+          <button class="ac-dir u" type="button" data-dir="up" aria-label="Up">${ICON.arrow}</button>
+          <button class="ac-dir l" type="button" data-dir="left" aria-label="Left">${ICON.arrow}</button>
+          <button class="ac-dir r" type="button" data-dir="right" aria-label="Right">${ICON.arrow}</button>
+          <button class="ac-dir d" type="button" data-dir="down" aria-label="Down">${ICON.arrow}</button>
+        </div>` : '<p class="ac-tip">coffee turns them blue. catch them then.</p>'}
+        ${aBtn('d-go', 'Start game', ICON.play, 'start')}
+      </div>
+      <p class="ac-help" id="ac-dash-help">${coarse ? 'Swipe on the maze or use the pad. Eat every dot, coffee makes them run, three lives.' : 'Arrow keys or WASD to move. Eat every dot and dodge the tomato, Claude, the bug and the pigeon. Coffee makes them run. The side tunnel wraps around. Three lives. Space to start or pause.'}</p>
+      <p class="ac-sr d-live" aria-live="polite"></p>
     </div>
 
     <div class="ac-panel" role="tabpanel" id="ac-p-type" aria-labelledby="ac-t-type" hidden>
@@ -92,22 +111,6 @@ root.innerHTML = `
       </div>
       <p class="ac-help" id="ac-type-help">Type the line exactly, then it checks itself. Esc gives a new line.</p>
       <p class="ac-sr t-live" aria-live="polite"></p>
-    </div>
-
-    <div class="ac-panel" role="tabpanel" id="ac-p-whack" aria-labelledby="ac-t-whack" hidden>
-      <div class="ac-bezel">
-        ${hud('whack-a-tomato', 'hits <b class="w-score">0</b> · <b class="w-time">30</b>s · best <b class="w-best">0</b>')}
-        <div class="ac-screen ac-whack" tabindex="0" role="application" aria-roledescription="game" aria-label="Whack-a-tomato board" aria-describedby="ac-whack-help">
-          <div class="ac-holes" aria-hidden="true">${holes}</div>
-          ${msgBox}
-        </div>
-      </div>
-      <div class="ac-ctrls">
-        <p class="ac-tip">${coarse ? 'Tap them before they duck.' : 'Keys 1 to 9 hit the holes.'}</p>
-        ${aBtn('w-go', 'Start game', ICON.play, 'start')}
-      </div>
-      <p class="ac-help" id="ac-whack-help">${coarse ? '30 seconds. Tap a tomato before it hides. It gets faster.' : '30 seconds. Click a tomato, or press its number (1 to 9, top left to bottom right), before it hides. It gets faster. Space to start or pause.'}</p>
-      <p class="ac-sr w-live" aria-live="polite"></p>
     </div>
 
     <div class="ac-panel" role="tabpanel" id="ac-p-react" aria-labelledby="ac-t-react" hidden>
@@ -149,14 +152,13 @@ function setBtn(btn, kind, label, text) {
 }
 
 /* ───────────── the inked outline ─────────────
-   A rounded body with the big bottom-right corner of an old handheld,
-   drawn as one path and passed through the page's #penf wobble filter. */
+   A plain rounded box drawn as one path and passed through the page's #penf wobble filter. */
 (() => {
   const svg = q('.ac-ink'), path = q('path', svg);
   function draw() {
     const w = con.offsetWidth, h = con.offsetHeight;
     if (!w || !h) return;
-    const p = 1.5, r = 22, R = Math.min(58, w * 0.14);
+    const p = 1.5, r = 16, R = r;
     const x0 = p, y0 = p, x1 = w - p, y1 = h - p;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     path.setAttribute('d', `M${x0 + r} ${y0}H${x1 - r}Q${x1} ${y0} ${x1} ${y0 + r}V${y1 - R}Q${x1} ${y1} ${x1 - R} ${y1}H${x0 + r}Q${x0} ${y1} ${x0} ${y1 - r}V${y0 + r}Q${x0} ${y0} ${x0 + r} ${y0}Z`);
@@ -344,14 +346,18 @@ const Snake = (() => {
       }
     }
 
-    // the snake: beads that get a little smaller and fainter toward the tail
+    // the snake: one thick pen line from tail to head (split where it would jump)
     const dead = state === 'over' && why.indexOf('win') < 0, n = snake.length;
+    cx.lineCap = 'round'; cx.lineJoin = 'round';
+    cx.strokeStyle = dead ? C.dead : C.body; cx.lineWidth = cell * 0.62;
+    cx.beginPath();
     for (let i = n - 1; i >= 0; i--) {
-      const s = snake[i], k = n > 1 ? i / (n - 1) : 0;
-      cx.globalAlpha = 1 - k * 0.45;
-      cx.fillStyle = dead ? C.dead : i ? C.body : C.head;
-      cx.beginPath(); dot(mid(s.x), mid(s.y), cell * (i ? 0.42 - k * 0.1 : 0.47)); cx.fill();
+      const s = snake[i], p = snake[i + 1];
+      if (i === n - 1 || Math.abs(s.x - p.x) + Math.abs(s.y - p.y) > 1) cx.moveTo(mid(s.x), mid(s.y));
+      cx.lineTo(mid(s.x) + (i === n - 1 && n === 1 ? 0.01 : 0), mid(s.y));
     }
+    cx.stroke();
+    if (n) { cx.fillStyle = dead ? C.dead : C.head; cx.beginPath(); dot(mid(snake[0].x), mid(snake[0].y), cell * 0.44); cx.fill(); }
     cx.globalAlpha = 1;
     if (n) {
       const h = snake[0], v = DIRS[dir], px = -v[1], py = v[0], hx = mid(h.x), hy = mid(h.y);
@@ -411,6 +417,406 @@ const Snake = (() => {
 
   colours(); reset();
   fill(msg, 'Snake', coarse ? 'Tap Start or the screen to play.' : 'Click here, then Space to play.', best ? `best is ${best}` : '');
+  ui(); size();
+
+  return { pause: () => pause(true), show: size, focus() { board.focus({ preventScroll: true }); } };
+})();
+
+/* ───────────── Dot Dash ─────────────
+   A maze of dots. You are the site's dot critter. Four of the cast chase you, each in its own way:
+   the tomato comes straight at you, Claude cuts you off ahead, the bug closes in from the other
+   side, the pigeon loses interest when it gets close. They take turns going off to their corners,
+   then come back. Coffee turns them blue and slow: catch them and they run home as just eyes.
+   They wait in the box in the middle and come out one by one. The side tunnel wraps around. */
+const Dash = (() => {
+  const panel = q('#ac-p-dash'), board = q('.ac-dash', panel), cv = q('canvas', board), cx = cv.getContext('2d');
+  const msg = q('.ac-msg', board);
+  const go = q('.d-go', panel), live = q('.d-live', panel);
+  const elScore = q('.d-score', panel), elLives = q('.d-lives', panel), elBest = q('.d-best', panel);
+
+  // # wall · . dot · o coffee · space: path, no dot · = door of the box · H inside the box · P you
+  const MAZE = [
+    '#####################',
+    '#o........#........o#',
+    '#.###.###.#.###.###.#',
+    '#...................#',
+    '#.###.#.#####.#.###.#',
+    '#.....#...#...#.....#',
+    '#####.         .#####',
+    '#####. ###=### .#####',
+    '...... #HHHHH# ......',
+    '#####. ####### .#####',
+    '#####.    P    .#####',
+    '#.........#.........#',
+    '#.###.###.#.###.###.#',
+    '#o.................o#',
+    '#####################',
+  ];
+  const COLS = MAZE[0].length, ROWS = MAZE.length;
+  const DIRS = { up: [0, -1], left: [-1, 0], down: [0, 1], right: [1, 0] };   // this order breaks ties
+  const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
+  const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
+  const CRIT = ['...xxxxx...', '..xxxxxxx..', '.xxxxxxxxx.', '.xx.xxx.xx.', 'xxx.xxx.xxx', 'xxxxxxxxxxx', 'xxxxxxxxxxx', 'x.x.x.x.x.x', '.x.x.x.x.x.'];
+  const cellAt = (x, y) => (y < 0 || y >= ROWS) ? '#' : MAZE[y][((x % COLS) + COLS) % COLS];
+  const DOOR = { x: 10, y: 7 }, OUT = { x: 10, y: 6 }, BOX = { x: 10, y: 8 };
+  let home = { x: 10, y: 10 };
+  MAZE.forEach((r, y) => [...r].forEach((c, x) => { if (c === 'P') home = { x, y }; }));
+
+  // the four chasers: where they start, their corner, how they hunt
+  const CAST = [
+    { kind: 'tomato', start: { x: 10, y: 6 }, corner: [COLS - 2, -2], wait: 0 },
+    { kind: 'claude', start: { x: 10, y: 8 }, corner: [1, -2], wait: 1.5 },
+    { kind: 'bug', start: { x: 9, y: 8 }, corner: [COLS - 1, ROWS + 1], wait: 6 },
+    { kind: 'pigeon', start: { x: 11, y: 8 }, corner: [0, ROWS + 1], wait: 11 },
+  ];
+  const WAVES = [7, 20, 7, 20, 5, 20, 5, Infinity];   // scatter, chase, scatter, chase … seconds
+
+  let state = 'idle'; // idle | run | pause | over
+  let dots, me, mobs, score = 0, lives = 3, level = 1, fright = 0, combo = 0, clock = 0, wave = 0, waveT = 0, ready = 0, best = num('dash-best');
+  let W = 0, H = 0, cell = 0, raf = 0, last = 0, C = {};
+
+  function colours() {
+    const cs = getComputedStyle(root), g = (n, f) => cs.getPropertyValue(n).trim() || f;
+    C = { bg: g('--ac-screen', '#080808'), wall: g('--ac-pen', 'rgba(201,201,210,.45)'), dot: g('--ac-acc', '#ffb347'), door: g('--pink', '#ff6fb5'),
+      me: g('--critter', '#f4f1ea'), tomato: '#e5402f', leaf: '#4caf50', ink: '#2a120c', claude: '#d97757', bug: g('--green', '#3ddc97'),
+      pigeon: '#9aa3b0', neck: '#5fae8f', blue: g('--sea', '#6f9fff'), hand: g('--hand', '#c9c9d2') };
+  }
+  function size() {
+    const w = board.clientWidth;
+    if (!w) return;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = w; cell = W / COLS; H = cell * ROWS;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  // ---- the world ----
+  const mover = (x, y, speed) => ({ x, y, dir: null, want: null, p: 0, speed });
+  function fresh() { dots = MAZE.map(r => [...r].map(c => c === '.' ? 1 : c === 'o' ? 2 : 0)); }
+  function place() {
+    const k = 1 + Math.min(6, level - 1) * 0.06;
+    me = mover(home.x, home.y, 7 * k);
+    mobs = CAST.map((c, i) => ({ ...mover(c.start.x, c.start.y, 6.3 * k), i, kind: c.kind, corner: c.corner,
+      mode: i === 0 ? 'out' : 'box', wait: c.wait, base: 6.3 * k, dir: i === 0 ? 'left' : null }));
+    fright = 0; combo = 0; ready = 1.4; wave = 0; waveT = 0;
+  }
+  function reset() { score = 0; lives = 3; level = 1; clock = 0; fresh(); place(); }
+  const left = () => dots.reduce((a, r) => a + r.reduce((b, v) => b + (v ? 1 : 0), 0), 0);
+  const scatter = () => WAVES[wave] !== Infinity && wave % 2 === 0;
+
+  // who may walk where: you never enter the box; chasers use the door only going out, or home as eyes
+  function open(m, x, y, d) {
+    const c = cellAt(x + DIRS[d][0], y + DIRS[d][1]);
+    if (c === '#') return false;
+    if (!m.mode) return c !== '=' && c !== 'H';
+    if (c === '=' || c === 'H') return m.mode === 'eyes' || m.mode === 'leave';
+    return true;
+  }
+  const pos = m => m.dir ? [m.x + DIRS[m.dir][0] * m.p, m.y + DIRS[m.dir][1] * m.p] : [m.x, m.y];
+
+  function advance(m, dt, arrive) {
+    if (!m.dir) { arrive(m); if (!m.dir) return; }
+    const inTunnel = m.y === 8 && (m.x < 5 || m.x > 15);
+    m.p += m.speed * (m.mode && inTunnel ? 0.55 : 1) * dt;
+    while (m.p >= 1 && m.dir) {
+      m.x = ((m.x + DIRS[m.dir][0]) % COLS + COLS) % COLS; m.y += DIRS[m.dir][1]; m.p -= 1;
+      arrive(m);
+      if (!m.dir) m.p = 0;
+    }
+  }
+
+  function meArrive(m) {
+    const v = dots[m.y][m.x];
+    if (v) {
+      dots[m.y][m.x] = 0;
+      if (v === 2) {
+        score += 5; combo = 0; fright = Math.max(2, 7 - (level - 1));
+        for (const g of mobs) if (g.mode === 'roam') { g.scared = true; if (g.dir) { g.dir = OPP[g.dir]; g.p = 1 - g.p; g.x -= DIRS[g.dir][0]; g.y -= DIRS[g.dir][1]; } }
+        play('on', { el: board }); say(live, 'Coffee. They are scared.');
+      } else { score += 1; if (score % 4 === 0) play('note', { i: score % 11, v: 0.018, el: board }); }
+      if (!left()) return clear();
+    }
+    if (m.want && open(m, m.x, m.y, m.want)) m.dir = m.want;
+    else if (m.dir && !open(m, m.x, m.y, m.dir)) m.dir = null;
+  }
+
+  // where each one is heading right now
+  function target(g) {
+    if (g.mode === 'eyes') return [DOOR.x, DOOR.y];
+    if (g.mode === 'leave') return [OUT.x, OUT.y];
+    if (scatter()) return g.corner;
+    const [px, py] = pos(me), v = DIRS[me.dir || me.want || 'left'];
+    if (g.kind === 'tomato') return [px, py];
+    if (g.kind === 'claude') return [px + v[0] * 4, py + v[1] * 4];
+    if (g.kind === 'bug') {                                   // from the tomato, through a point 2 ahead of you, and as far again
+      const t = mobs[0], [tx, ty] = pos(t), ax = px + v[0] * 2, ay = py + v[1] * 2;
+      return [ax * 2 - tx, ay * 2 - ty];
+    }
+    return Math.hypot(g.x - px, g.y - py) > 8 ? [px, py] : g.corner;   // pigeon: bold from far, shy up close
+  }
+  function mobArrive(g) {
+    // eyes back at the door: drop into the box, then come out again
+    if (g.mode === 'eyes' && g.x === DOOR.x && g.y === DOOR.y) { g.dir = 'down'; return; }
+    if (g.mode === 'eyes' && g.x === BOX.x && g.y === BOX.y) { g.mode = 'leave'; g.scared = false; g.speed = g.base; g.dir = 'up'; return; }
+    if (g.mode === 'leave' && g.x === OUT.x && g.y === OUT.y) { g.mode = 'roam'; g.dir = Math.random() < 0.5 ? 'left' : 'right'; }
+    if (g.mode === 'leave' && g.x !== BOX.x && g.y === BOX.y) { g.dir = g.x < BOX.x ? 'right' : 'left'; return; }
+    if (g.mode === 'leave' && g.x === BOX.x && g.y > OUT.y) { g.dir = 'up'; return; }
+    let ways = Object.keys(DIRS).filter(d => open(g, g.x, g.y, d) && d !== OPP[g.dir]);
+    if (!ways.length) ways = Object.keys(DIRS).filter(d => open(g, g.x, g.y, d));
+    if (!ways.length) { g.dir = null; return; }
+    if (g.scared && g.mode === 'roam') { g.dir = ways[Math.random() * ways.length | 0]; return; }
+    const [tx, ty] = target(g);
+    let bestD = Infinity, pick = ways[0];
+    for (const d of ways) {
+      const dd = (g.x + DIRS[d][0] - tx) ** 2 + (g.y + DIRS[d][1] - ty) ** 2;
+      if (dd < bestD) { bestD = dd; pick = d; }
+    }
+    g.dir = pick;
+  }
+
+  function step(dt) {
+    clock += dt;
+    if (ready > 0) { ready -= dt; return; }
+    if (fright > 0) { fright -= dt; if (fright <= 0) for (const g of mobs) g.scared = false; }
+    else if ((waveT += dt) > WAVES[wave]) {                 // scatter ↔ chase: everyone turns around
+      waveT = 0; wave = Math.min(WAVES.length - 1, wave + 1);
+      for (const g of mobs) if (g.mode === 'roam' && g.dir) { g.dir = OPP[g.dir]; g.p = 1 - g.p; g.x -= DIRS[g.dir][0]; g.y -= DIRS[g.dir][1]; }
+    }
+    advance(me, dt, meArrive);
+    if (state !== 'run') return;
+    for (const g of mobs) {
+      if (g.mode === 'box') {                                 // waiting its turn, bobbing in the box
+        g.wait -= dt;
+        if (g.wait <= 0) { g.mode = 'leave'; g.dir = g.x === BOX.x ? 'up' : (g.x < BOX.x ? 'right' : 'left'); g.p = 0; }
+        continue;
+      }
+      if (g.mode === 'out') g.mode = 'roam';
+      g.speed = g.mode === 'eyes' ? g.base * 2.1 : g.scared ? g.base * 0.55 : g.base;
+      advance(g, dt, mobArrive);
+    }
+    const [mx, my] = pos(me);
+    for (const g of mobs) {
+      if (g.mode !== 'roam') continue;
+      const [gx, gy] = pos(g);
+      if (Math.hypot(gx - mx, gy - my) > 0.6) continue;
+      if (g.scared) {
+        combo++; const pts = 10 * 2 ** (combo - 1); score += pts;
+        g.mode = 'eyes'; g.scared = false;
+        play('giggle', { el: board }); say(live, `Caught the ${g.kind}. ${pts} points.`);
+      } else return hit(g);
+    }
+    elScore.textContent = score;
+  }
+  function hit(g) {
+    lives--; elLives.textContent = lives;
+    play('splash', { k: 0.8, el: board }); shake();
+    if (lives <= 0) return end(g);
+    say(live, `The ${g.kind} got you. ${lives} ${lives === 1 ? 'life' : 'lives'} left.`);
+    place();
+  }
+  function clear() {
+    level++; score += 50;
+    play('on', { el: board }); say(live, `Board clear. Level ${level}.`);
+    fresh(); place();
+  }
+  function end(g) {
+    state = 'over';
+    const isBest = score > best;
+    if (isBest) { best = score; store.set('dash-best', String(best)); cartBest('dash', best); }
+    if (isBest && score > 0) setTimeout(() => play('copy', { el: board }), 260);
+    fill(msg, `${score} ${score === 1 ? 'point' : 'points'}`, `The ${g ? g.kind : 'cast'} got you on level ${level}. ${coarse ? 'Tap to play again.' : 'Space to play again.'}`, isBest && score > 0 ? 'new best!' : best ? `best is ${best}` : '');
+    say(live, `Game over. Score ${score}. ${isBest && score > 0 ? 'New best.' : 'Best ' + best + '.'}`);
+    ui();
+  }
+  function ui() {
+    const run = state === 'run';
+    const b = { idle: ['play', 'Start game', 'start'], run: ['pause', 'Pause', 'pause'], pause: ['play', 'Resume', 'resume'], over: ['again', 'Play again', 'again'] }[state];
+    setBtn(go, b[0], b[1], b[2]);
+    board.classList.toggle('live', run);
+    panel.classList.toggle('on', run);
+    elScore.textContent = score; elLives.textContent = lives; elBest.textContent = best;
+  }
+  function start() { reset(); state = 'run'; msg.hidden = true; play('on', { el: board }); say(live, 'Game started.'); ui(); kick(); }
+  function pause(auto) {
+    if (state !== 'run') return;
+    state = 'pause';
+    if (!auto) play('click', { el: board });
+    fill(msg, 'Paused', coarse ? 'Tap Start or the screen to go on.' : 'Space or Start to go on.', '');
+    say(live, `Paused. Score ${score}.`);
+    ui(); draw();
+  }
+  function resume() { state = 'run'; msg.hidden = true; play('click', { el: board }); ui(); kick(); }
+  function toggle() { if (state === 'run') pause(); else if (state === 'pause') resume(); else start(); }
+  function turn(d) {
+    if (!me) return; me.want = d;
+    if (me.dir && d === OPP[me.dir]) { me.x = ((me.x + DIRS[me.dir][0]) % COLS + COLS) % COLS; me.y += DIRS[me.dir][1]; me.p = 1 - me.p; me.dir = d; }
+  }
+
+  function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now) {
+    raf = 0;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (state === 'run') step(dt);
+    draw();
+    if (state === 'run') raf = requestAnimationFrame(loop);
+  }
+
+  // ---- drawing ----
+  function dot(x, y, r) { cx.moveTo(x + r, y); cx.arc(x, y, r, 0, Math.PI * 2); }
+  const mid = i => (i + 0.5) * cell;
+  // walls: a pen line along every side of a wall that faces a path, a little in from the edge
+  function walls() {
+    const path = (x, y) => y >= 0 && y < ROWS && cellAt(x, y) !== '#';
+    const i = cell * 0.28;
+    cx.strokeStyle = C.wall; cx.lineWidth = Math.max(1.6, cell * 0.12); cx.lineCap = 'round'; cx.beginPath();
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      if (cellAt(x, y) !== '#') continue;
+      const X = x * cell, Y = y * cell, c = cell;
+      if (path(x, y - 1)) { cx.moveTo(X + (path(x - 1, y) ? i : 0), Y + i); cx.lineTo(X + c - (path(x + 1, y) ? i : 0), Y + i); }
+      if (path(x, y + 1)) { cx.moveTo(X + (path(x - 1, y) ? i : 0), Y + c - i); cx.lineTo(X + c - (path(x + 1, y) ? i : 0), Y + c - i); }
+      if (path(x - 1, y)) { cx.moveTo(X + i, Y + (path(x, y - 1) ? i : 0)); cx.lineTo(X + i, Y + c - (path(x, y + 1) ? i : 0)); }
+      if (path(x + 1, y)) { cx.moveTo(X + c - i, Y + (path(x, y - 1) ? i : 0)); cx.lineTo(X + c - i, Y + c - (path(x, y + 1) ? i : 0)); }
+      // inside corners: a wall touching a path only diagonally gets a short corner
+      for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        if (!path(x + dx, y + dy) || path(x + dx, y) || path(x, y + dy)) continue;
+        const cxp = dx < 0 ? X + i : X + c - i, cyp = dy < 0 ? Y + i : Y + c - i;
+        cx.moveTo(cxp, dy < 0 ? Y : Y + c); cx.lineTo(cxp, cyp); cx.lineTo(dx < 0 ? X : X + c, cyp);
+      }
+    }
+    cx.stroke();
+    cx.strokeStyle = C.door; cx.lineWidth = Math.max(1.5, cell * 0.1); cx.beginPath();
+    cx.moveTo(DOOR.x * cell + 2, mid(DOOR.y)); cx.lineTo((DOOR.x + 1) * cell - 2, mid(DOOR.y)); cx.stroke();
+  }
+  function cup(x, y, s, t) {
+    cx.save(); cx.translate(x, y); cx.scale(s, s);
+    cx.fillStyle = '#fffdf6'; cx.strokeStyle = C.ink; cx.lineWidth = 0.09;
+    cx.beginPath(); cx.moveTo(-0.32, -0.12); cx.lineTo(0.32, -0.12); cx.lineTo(0.25, 0.34); cx.lineTo(-0.25, 0.34); cx.closePath(); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.arc(0.36, 0.08, 0.11, -1.4, 1.4); cx.stroke();
+    cx.strokeStyle = C.dot; cx.lineWidth = 0.07; cx.beginPath();
+    const w = Math.sin(t * 5) * 0.05;
+    cx.moveTo(-0.1, -0.22); cx.quadraticCurveTo(-0.18 + w, -0.36, -0.1, -0.48);
+    cx.moveTo(0.1, -0.22); cx.quadraticCurveTo(0.02 - w, -0.36, 0.1, -0.48); cx.stroke();
+    cx.restore();
+  }
+  function critter(x, y, s) {
+    const u = s / 11;
+    cx.fillStyle = C.me; cx.beginPath();
+    CRIT.forEach((r, j) => [...r].forEach((c, i) => { if (c === 'x') dot(x + (i - 5) * u, y + (j - 4) * u, u * 0.42); }));
+    cx.fill();
+  }
+  // a pair of pill eyes; when "eyes" they float alone and look where they go
+  function eyes(dx, dir, white) {
+    const v = DIRS[dir || 'left'];
+    if (white) {
+      cx.fillStyle = '#fff';
+      for (const ex of [-0.14, 0.14]) { cx.beginPath(); cx.ellipse(dx + ex, -0.02, 0.1, 0.13, 0, 0, Math.PI * 2); cx.fill(); }
+      cx.fillStyle = '#1d3a8a';
+      for (const ex of [-0.14, 0.14]) { cx.beginPath(); cx.arc(dx + ex + v[0] * 0.045, -0.02 + v[1] * 0.05, 0.055, 0, Math.PI * 2); cx.fill(); }
+      return;
+    }
+    cx.fillStyle = C.ink;
+    for (const ex of [-0.13, 0.13]) cx.fillRect(dx + ex - 0.035 + v[0] * 0.03, -0.1 + v[1] * 0.03, 0.07, 0.16);
+  }
+  function mob(g, t) {
+    const [gx, gy] = pos(g), x = mid(gx), y = mid(gy) + (g.mode === 'box' ? Math.sin(t * 5 + g.i) * cell * 0.12 : 0);
+    const s = cell * 0.95;
+    cx.save(); cx.translate(x, y); cx.scale(s, s);
+    if (g.mode === 'eyes') { eyes(0, g.dir, true); cx.restore(); return; }
+    const flash = g.scared && fright < 1.8 && Math.floor(clock * 6) % 2;
+    const scaredCol = flash ? C.hand : C.blue;
+    const col = k => (g.scared ? scaredCol : C[k]);
+    const face = g.dir === 'right' ? 1 : g.dir === 'left' ? -1 : 1;
+    cx.strokeStyle = C.ink; cx.lineWidth = 0.08; cx.lineCap = 'round'; cx.lineJoin = 'round';
+    if (g.kind === 'tomato') {
+      cx.fillStyle = col('tomato'); cx.beginPath(); cx.ellipse(0, 0.06, 0.42, 0.37, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();
+      cx.fillStyle = C.leaf; cx.beginPath(); cx.moveTo(0, -0.28); cx.lineTo(-0.2, -0.4); cx.lineTo(-0.05, -0.33); cx.lineTo(0, -0.48); cx.lineTo(0.05, -0.33); cx.lineTo(0.2, -0.4); cx.closePath(); cx.fill();
+    } else if (g.kind === 'claude') {
+      cx.beginPath(); for (const lx of [-0.24, -0.08, 0.08, 0.24]) { cx.moveTo(lx, 0.2); cx.lineTo(lx, 0.38); } cx.stroke();
+      cx.fillStyle = col('claude'); cx.beginPath(); cx.roundRect(-0.38, -0.3, 0.76, 0.52, 0.06); cx.fill(); cx.stroke();
+      cx.beginPath(); cx.roundRect(-0.5, -0.08, 0.12, 0.12, 0.03); cx.roundRect(0.38, -0.08, 0.12, 0.12, 0.03); cx.fill(); cx.stroke();
+    } else if (g.kind === 'bug') {
+      cx.beginPath(); for (const lx of [-0.2, 0, 0.2]) { cx.moveTo(lx, 0.2); cx.lineTo(lx + 0.06, 0.38); } cx.stroke();
+      cx.beginPath(); cx.moveTo(face * 0.28, -0.22); cx.quadraticCurveTo(face * 0.36, -0.44, face * 0.5, -0.46); cx.stroke();
+      cx.fillStyle = col('bug'); cx.beginPath(); cx.ellipse(-face * 0.06, 0.04, 0.36, 0.3, 0, Math.PI, 0); cx.lineTo(0.3, 0.22); cx.lineTo(-0.42, 0.22); cx.closePath(); cx.fill(); cx.stroke();
+      cx.beginPath(); cx.moveTo(-face * 0.06, -0.26); cx.lineTo(-face * 0.06, 0.22); cx.stroke();
+      cx.fillStyle = g.scared ? scaredCol : '#2f3440'; cx.beginPath(); cx.arc(face * 0.32, 0.04, 0.17, 0, Math.PI * 2); cx.fill(); cx.stroke();
+    } else {
+      cx.strokeStyle = '#c4504a'; cx.beginPath(); cx.moveTo(-0.06, 0.2); cx.lineTo(-0.06, 0.4); cx.moveTo(0.1, 0.2); cx.lineTo(0.1, 0.4); cx.stroke();
+      cx.strokeStyle = C.ink;
+      cx.fillStyle = col('pigeon'); cx.beginPath(); cx.ellipse(-face * 0.06, 0.06, 0.38, 0.24, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();
+      cx.beginPath(); cx.arc(face * 0.26, -0.2, 0.17, 0, Math.PI * 2); cx.fill(); cx.stroke();
+      cx.fillStyle = '#c9a3a0'; cx.beginPath(); cx.moveTo(face * 0.42, -0.22); cx.lineTo(face * 0.56, -0.18); cx.lineTo(face * 0.42, -0.13); cx.closePath(); cx.fill();
+      if (!g.scared) { cx.strokeStyle = C.neck; cx.lineWidth = 0.07; cx.beginPath(); cx.moveTo(face * 0.12, -0.08); cx.lineTo(face * 0.28, 0); cx.stroke(); }
+    }
+    if (g.scared) {
+      cx.strokeStyle = C.ink; cx.lineWidth = 0.06; cx.beginPath();
+      cx.moveTo(-0.2, 0.17); cx.lineTo(-0.1, 0.11); cx.lineTo(0, 0.17); cx.lineTo(0.1, 0.11); cx.lineTo(0.2, 0.17); cx.stroke();
+      cx.fillStyle = C.ink; cx.beginPath(); dot(-0.12, -0.03, 0.045); dot(0.12, -0.03, 0.045); cx.fill();
+    } else eyes(g.kind === 'pigeon' ? face * 0.26 : g.kind === 'bug' ? face * 0.32 : 0, g.dir, false);
+    cx.restore();
+  }
+
+  function draw() {
+    if (!cell || !dots) return;
+    const t = performance.now() / 1000;
+    cx.fillStyle = C.bg; cx.fillRect(0, 0, W, H);
+    walls();
+    cx.fillStyle = C.dot; cx.beginPath();
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (dots[y][x] === 1) dot(mid(x), mid(y), Math.max(1.2, cell * 0.09));
+    cx.fill();
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (dots[y][x] === 2 && (Math.sin(t * 4) > -0.6 || state !== 'run')) cup(mid(x), mid(y), cell * 0.95, t);
+    for (const g of mobs) mob(g, t);
+    const [x, y] = pos(me);
+    const hop = me.dir && state === 'run' ? Math.abs(Math.sin(t * 14)) * cell * 0.06 : 0;
+    critter(mid(x), mid(y) - hop, cell * 0.9);
+    if (ready > 0 && state === 'run') {
+      cx.fillStyle = C.dot; cx.font = `700 ${cell * 1.1}px Caveat, cursive`; cx.textAlign = 'center';
+      cx.fillText('ready?', W / 2, mid(BOX.y + 2) + cell * 0.35);
+    }
+  }
+
+  // ---- input (same as Snake) ----
+  panel.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
+    const d = KEYS[e.key];
+    if (d && state === 'run') { e.preventDefault(); turn(d); return; }
+    if ((e.key === ' ' || e.key === 'Enter') && e.target === board) { e.preventDefault(); toggle(); return; }
+    if (e.key === 'Escape' && state === 'run') pause();
+  });
+  go.addEventListener('click', () => { toggle(); board.focus({ preventScroll: true }); });
+  for (const b of panel.querySelectorAll('.ac-dir')) {
+    const press = () => {
+      if (!panel.contains(document.activeElement)) board.focus({ preventScroll: true });
+      if (state === 'pause') resume(); else if (state !== 'run') start();
+      turn(b.dataset.dir);
+    };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); press(); b.classList.add('down'); });
+    b.addEventListener('mousedown', e => e.preventDefault());
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => b.classList.remove('down'));
+    b.addEventListener('click', e => { if (e.detail === 0) press(); });
+  }
+  let sx = 0, sy = 0, sid = -1, swiped = false;
+  board.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; sid = e.pointerId; sx = e.clientX; sy = e.clientY; swiped = false; });
+  board.addEventListener('pointermove', e => {
+    if (e.pointerId !== sid || state !== 'run') return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+    turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+    sx = e.clientX; sy = e.clientY; swiped = true;
+  });
+  const lift = e => { if (e.pointerId === sid) sid = -1; };
+  board.addEventListener('pointerup', lift);
+  board.addEventListener('pointercancel', lift);
+  board.addEventListener('click', () => { if (swiped) { swiped = false; return; } if (state !== 'run') toggle(); });
+  pauseOnLeave(panel, () => pause(true));
+
+  if (window.ResizeObserver) new ResizeObserver(size).observe(board); else addEventListener('resize', size);
+  document.addEventListener('kv:theme', () => { colours(); draw(); });
+
+  colours(); reset();
+  fill(msg, 'Dot Dash', coarse ? 'Tap Start or the screen to play.' : 'Click here, then Space to play.', best ? `best is ${best}` : 'eat every dot. coffee = revenge.');
   ui(); size();
 
   return { pause: () => pause(true), show: size, focus() { board.focus({ preventScroll: true }); } };
@@ -533,149 +939,6 @@ const Type = (() => {
   return { pause() {}, show() {}, focus() { inp.focus({ preventScroll: true }); } };
 })();
 
-/* ───────────── Whack-a-tomato ─────────────
-   Nine holes, 30 seconds. Tomatoes pop up, stay a little shorter as the round goes on,
-   and later on two can be up at once. Time only runs while the game runs, so pausing is free. */
-const Whack = (() => {
-  const panel = q('#ac-p-whack'), board = q('.ac-whack', panel), msg = q('.ac-msg', board);
-  const go = q('.w-go', panel), live = q('.w-live', panel);
-  const elScore = q('.w-score', panel), elTime = q('.w-time', panel), elBest = q('.w-best', panel);
-  const cells = [...board.querySelectorAll('.ac-hole')];
-
-  const ROUND = 30000;
-  const ROWKEYS = 'qweasdzxc';
-  let state = 'idle'; // idle | run | pause | over
-  let g = 0, last = 0, raf = 0, nextAt = 0, hits = 0, lastHole = -1, endedAt = 0;
-  let best = num('whack-best');
-  let up = Array(9).fill(null); // { until, hit }
-
-  const p = () => Math.min(1, g / ROUND);
-  const upTime = () => (1150 - 620 * p()) * (0.85 + Math.random() * 0.3);
-  const gap = () => (820 - 430 * p()) * (0.75 + Math.random() * 0.5);
-  const maxUp = () => (p() > 0.4 ? 2 : 1);
-
-  function down(i) {
-    up[i] = null;
-    cells[i].classList.remove('up', 'hit');
-  }
-  function clear() { for (let i = 0; i < 9; i++) down(i); }
-
-  function pop() {
-    const free = [];
-    for (let i = 0; i < 9; i++) if (!up[i] && i !== lastHole) free.push(i);
-    if (!free.length) return;
-    const i = free[Math.random() * free.length | 0];
-    lastHole = i;
-    up[i] = { until: g + upTime(), hit: false };
-    cells[i].classList.add('up');
-  }
-
-  function hud() {
-    elScore.textContent = hits;
-    elTime.textContent = Math.max(0, Math.ceil((ROUND - g) / 1000));
-    elBest.textContent = best;
-  }
-
-  function ui() {
-    const run = state === 'run';
-    const b = { idle: ['play', 'Start game', 'start'], run: ['pause', 'Pause', 'pause'], pause: ['play', 'Resume', 'resume'], over: ['again', 'Play again', 'again'] }[state];
-    setBtn(go, b[0], b[1], b[2]);
-    board.classList.toggle('live', run);
-    panel.classList.toggle('on', run);
-    hud();
-  }
-
-  function start() {
-    clear(); g = 0; hits = 0; lastHole = -1; nextAt = 500; state = 'run'; msg.hidden = true;
-    play('on', { el: board });
-    say(live, 'Round started. 30 seconds.');
-    ui(); kick();
-  }
-  function pause(auto) {
-    if (state !== 'run') return;
-    state = 'pause';
-    if (!auto) play('click', { el: board });
-    fill(msg, 'Paused', coarse ? 'Tap Start or the screen to go on.' : 'Space or Start to go on.', '');
-    say(live, `Paused. ${hits} hits.`);
-    ui();
-  }
-  function resume() {
-    state = 'run'; msg.hidden = true;
-    play('click', { el: board });
-    ui(); kick();
-  }
-  function end() {
-    state = 'over'; endedAt = performance.now(); g = ROUND;
-    clear();
-    const isBest = hits > best;
-    if (isBest) { best = hits; store.set('whack-best', String(best)); cartBest('whack', best); }
-    play(isBest && hits > 0 ? 'on' : 'copy', { el: board });
-    fill(msg, `${hits} ${hits === 1 ? 'hit' : 'hits'}`, `Time. ${coarse ? 'Tap to play again.' : 'Space to play again.'}`, isBest && hits > 0 ? 'new best!' : best ? `best is ${best}` : '');
-    say(live, `Time. ${hits} hits. ${isBest && hits > 0 ? 'New best.' : 'Best ' + best + '.'}`);
-    ui();
-  }
-  function toggle() {
-    if (state === 'run') pause();
-    else if (state === 'pause') resume();
-    else if (state === 'idle' || performance.now() - endedAt > 700) start(); // don't restart from a stray tap right at the end
-  }
-
-  function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
-  function loop(now) {
-    raf = 0;
-    if (state !== 'run') return;
-    g += Math.min(100, now - last); last = now;
-    for (let i = 0; i < 9; i++) if (up[i] && g >= up[i].until) down(i);
-    if (g >= nextAt) {
-      if (up.filter(Boolean).length < maxUp()) pop();
-      nextAt = g + gap();
-    }
-    if (g >= ROUND) { end(); return; }
-    hud();
-    raf = requestAnimationFrame(loop);
-  }
-
-  function whack(i) {
-    if (state !== 'run') { toggle(); return; }
-    const t = up[i];
-    if (!t || t.hit) return;
-    t.hit = true; t.until = g + 260;
-    cells[i].classList.add('hit');
-    hits++; hud();
-    play('pop', { el: cells[i] });
-  }
-
-  // touch and mouse: react on press, not on release, so it feels quick
-  board.addEventListener('pointerdown', e => {
-    if (e.button > 0) return;
-    const cell = e.target.closest('.ac-hole');
-    if (e.pointerType === 'mouse') { e.preventDefault(); board.focus({ preventScroll: true }); }
-    if (cell && state === 'run') whack(+cell.dataset.i);
-    else if (state !== 'run') toggle();
-  });
-
-  panel.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-    if (e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
-    if (e.target !== board) return;
-    let i = -1;
-    if (/^Numpad[1-9]$/.test(e.code)) { const n = +e.code.slice(6); i = (3 - Math.ceil(n / 3)) * 3 + (n - 1) % 3; } // numpad: 7 8 9 is the top row
-    else if (/^[1-9]$/.test(e.key)) i = +e.key - 1;
-    else if (ROWKEYS.includes(e.key.toLowerCase())) i = ROWKEYS.indexOf(e.key.toLowerCase());
-    if (i >= 0) { e.preventDefault(); if (state === 'run') whack(i); return; }
-    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); return; }
-    if (e.key === 'Escape' && state === 'run') pause();
-  });
-
-  go.addEventListener('click', () => { toggle(); board.focus({ preventScroll: true }); });
-  pauseOnLeave(panel, () => pause(true));
-
-  fill(msg, 'Whack-a-tomato', coarse ? 'Tap Start or the screen to play.' : 'Click here, then Space to play.', best ? `best is ${best}` : '');
-  ui();
-
-  return { pause: () => pause(true), show() {}, focus() { board.focus({ preventScroll: true }); } };
-})();
-
 /* ───────────── Reaction ─────────────
    Wait for the screen to change colour, then hit it. Five tries, the average counts, lower is better. */
 const Reaction = (() => {
@@ -780,7 +1043,7 @@ const Reaction = (() => {
   return { pause, show() {}, focus() { screen.focus({ preventScroll: true }); } };
 })();
 
-const GAMES = { snake: Snake, type: Type, whack: Whack, react: Reaction };
+const GAMES = { snake: Snake, dash: Dash, type: Type, react: Reaction };
 const pauseAll = () => { for (const k in GAMES) GAMES[k].pause(); };
 
 /* ───────────── cartridges (tabs) ───────────── */

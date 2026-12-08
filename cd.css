@@ -5,8 +5,9 @@
 .cd-main { min-width: 0; }
 
 /* device */
-.cd-dev { position: relative; width: 100%; aspect-ratio: 1; container-type: inline-size; transform: rotate(-1deg);
-  border-radius: 5.6%; box-shadow: 0 22px 34px -18px rgba(0,0,0,.85); }
+.cd-dev { position: relative; width: 100%; aspect-ratio: 1; container-type: inline-size;
+  border-radius: 5.6%; box-shadow: 0 14px 26px -18px rgba(0,0,0,.7);
+  filter: saturate(.72) brightness(.86); } /* a bit muted so it sits in the dark page */
 .cd-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .cd-plate { fill: #b3b7bd; stroke: var(--cd-ink); stroke-width: 2.6; }
 .cd-bevel { fill: none; stroke: rgba(42,18,12,.22); stroke-width: 1.4; }
@@ -61,7 +62,7 @@
 .cd.playing .cd-glow.g { opacity: 1; animation: cd-blink 1.2s ease-in-out infinite; }
 @keyframes cd-blink { 50% { opacity: .35; } }
 .cd-count { font: 500 34px "Geist Mono", monospace; fill: var(--spark); }
-.cd-of { font: 700 17px Caveat, cursive; fill: var(--hand); }
+.cd-of { font: 700 18.5px Caveat, cursive; fill: var(--hand); }
 
 /* LCD (HTML on top of the bezel so the text can scroll and be read out) */
 .cd-lcd { position: absolute; left: 10.556%; top: 17.222%; width: 34.444%; height: 13.333%; padding: 0 2.2cqw; border-radius: .9cqw;
@@ -102,14 +103,14 @@
 .cd-key:focus-visible { border-radius: 6px; }
 
 /* under the device */
-.cd-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 16px 0 0; font-size: 12px; }
+.cd-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 16px 0 0; font-size: 13.5px; }
 .cd-links a { color: var(--mute); transition: color .2s; }
 .cd-links a:hover { color: color-mix(in srgb, var(--tc) 60%, #fff); }
 .cd-links a[hidden] { display: none; }
 
 /* song list: slim rows with a tiny jewel case each */
 /* seven songs show; the rest scroll (a soft fade at the bottom says there is more) */
-.cd-list { list-style: none; margin: 0; padding: 4px 6px 4px 0; max-height: calc(7 * 54px + 8px); overflow-y: auto; overscroll-behavior: contain;
+.cd-list { list-style: none; margin: 0; padding: 4px 6px 4px 0; max-height: calc(7 * 54px + 8px); min-height: calc(7 * 54px + 8px); overflow-y: auto; overscroll-behavior: contain;
   mask-image: linear-gradient(#000 calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
 .cd-row { position: relative; width: 100%; display: flex; align-items: center; gap: 14px; padding: 7px 10px 7px 8px; border-radius: 10px; text-align: left; transition: background .2s; }
 .cd-row:hover { background: var(--hover); }
@@ -129,18 +130,33 @@ li:nth-child(even) .cd-case { transform: rotate(1.5deg); }
 .cd-row[aria-current="true"] .cd-case { transform: rotate(0); }
 .cd-row[aria-current="true"] .cd-rt { margin-left: 12px; }
 .cd-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; transition: margin .35s var(--ease); }
-.cd-rt b { font-weight: 500; font-size: 14px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cd-rt .mono { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd-rt b { font-weight: 500; font-size: 15.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd-rt .mono { font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cd-row:hover .cd-rt b, .cd-row[aria-current="true"] .cd-rt b { color: var(--ink); }
-.cd-no { flex: none; font-size: 11px; color: var(--dim); }
+.cd-no { flex: none; font-size: 13px; color: var(--dim); }
 .cd-row[aria-current="true"] .cd-no { color: var(--spark); }
 
 @media (max-width: 620px) {
   .cd { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 0 16px; }
   .cd-main { width: min(340px, 100%); margin: 0 auto; }
-  .cd-list { padding-right: 0; }
+  .cd-list { padding-right: 0; min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cd-spin, .cd.playing .cd-spin, .cd.playing .cd-glow.g, .cd-mq.run .cd-mq-in { animation: none; }
   .cd-slot, .cd-slot.out, .cd-peek, .cd-rt { transition: none; }
 }
+
+/* language tabs + genre chips over the song list */
+.cd-side { min-width: 0; }
+.cd-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 0 6px 10px 0; overflow-x: auto; scrollbar-width: none; }
+.cd-tabs::-webkit-scrollbar { display: none; }
+.cd-tab { position: relative; padding: 6px 10px 8px; font-size: 14px; color: var(--dim); white-space: nowrap; transition: color .2s; }
+.cd-tab:hover { color: var(--mute); }
+.cd-tab[aria-selected="true"] { color: var(--ink); }
+.cd-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--orange); }
+.cd-genres { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 6px 10px 0; }
+.cd-genre { padding: 2px 10px; border: 1px solid var(--line2); border-radius: 999px; font-size: 13px; color: var(--mute); transition: color .2s, border-color .2s, background .2s; }
+.cd-genre:hover { color: var(--ink); }
+.cd-genre[aria-pressed="true"] { color: var(--ink); border-color: color-mix(in srgb, var(--orange) 60%, transparent); background: color-mix(in srgb, var(--orange) 12%, transparent); }
+.cd-list li[hidden] { display: none; }
+.cd-empty { margin: 14px 8px; color: var(--dim); font: 500 20px Caveat, cursive; }

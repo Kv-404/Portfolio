@@ -11,21 +11,33 @@ window.KVGitHub = (() => {
   const stk = name => { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) | 0; return `<svg aria-hidden="true"><use href="#${STK[Math.abs(h) % STK.length]}"/></svg>`; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  // everything comes from our own /api/github (cached on the server), asked for as soon as the page loads
+  const apiP = fetch('/api/github', { headers: { accept: 'application/json' } }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   async function load() {
-    const r = await fetch('https://github-contributions-api.jogruber.de/v4/Kv-404?y=last');
-    if (!r.ok) throw new Error('gh ' + r.status);
-    const data = await r.json();
-    const days = (data.contributions || []).filter(d => d.date <= new Date().toISOString().slice(0, 10));
+    const d = await apiP;
+    let days = d && d.days;
+    if (!days) {
+      const r = await fetch('https://github-contributions-api.jogruber.de/v4/Kv-404?y=last');
+      if (!r.ok) throw new Error('gh ' + r.status);
+      days = (await r.json()).contributions || [];
+    }
+    days = days.filter(d => d.date <= new Date().toISOString().slice(0, 10));
     if (!days.length) throw new Error('empty');
     return days;
   }
   // public repos, fetched once per page (insights uses it too)
   let reposP = null;
   function repos() {
-    reposP = reposP || fetch('https://api.github.com/users/Kv-404/repos?per_page=100&type=owner&sort=pushed')
+    reposP = reposP || apiP.then(d => d && d.repos ? d.repos : fetch('https://api.github.com/users/Kv-404/repos?per_page=100&type=owner&sort=pushed')
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(all => all.filter(x => !x.fork && !x.private));
+      .then(all => all.filter(x => !x.fork && !x.private)));
     return reposP;
+  }
+  // a year of empty days: the same grid, so the space is held before the real one lands
+  function blank() {
+    const out = [], end = new Date();
+    for (let i = 364; i >= 0; i--) { const d = new Date(end - i * 864e5); out.push({ date: d.toISOString().slice(0, 10), count: 0, level: 0 }); }
+    return out;
   }
   function stats(days) {
     const total = days.reduce((a, d) => a + d.count, 0);
@@ -34,7 +46,7 @@ window.KVGitHub = (() => {
     return { total, longest };
   }
 
-  function render(box, days) {
+  function render(box, days, opt = {}) {
     const s = stats(days);
     const pad = new Date(days[0].date + 'T00:00:00').getDay();
     const weeks = Math.ceil((days.length + pad) / 7);
@@ -71,6 +83,8 @@ window.KVGitHub = (() => {
     scroll.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') drag = { x: e.clientX, l: scroll.scrollLeft, moved: false }; });
     addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; if (Math.abs(d) > 3) { drag.moved = true; scroll.classList.add('drag'); } scroll.scrollLeft = drag.l - d; });
     addEventListener('pointerup', () => { drag = null; scroll.classList.remove('drag'); });
+    box.classList.toggle('sk', !!opt.sk);
+    if (opt.sk) return s;
     requestAnimationFrame(() => box.classList.add('in'));
 
     // days a public repo was born get a little sprout
@@ -105,6 +119,6 @@ window.KVGitHub = (() => {
     grid.addEventListener('pointerleave', () => { tip.hidden = true; lastCell = null; });
     return s;
   }
-  return { load, render, stats, repos };
+  return { load, render, stats, repos, blank };
 })();
 })();

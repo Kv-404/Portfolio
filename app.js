@@ -407,117 +407,365 @@ const Wave = (() => {
   };
 })();
 
-/* ───────────── footer: Bandra–Worli Sea Link in dots ───────────── */
+/* ───────────── footer: the Bandra–Worli Sea Link, in pixel art ─────────────
+   Drawn at one pixel per 3 CSS px into a small buffer, then scaled up crisp.
+   A still layer (sky, city, bridge) is built once; stars, windows, cars, the water
+   and the moon are added each frame. The scene sits behind the whole footer.
+   The moon (the sun by day in Mumbai) can be dragged anywhere; its path on the
+   water follows it. */
 const Sea = (() => {
-  const cv = $('#sea');
-  if (!cv) return { init() {}, redraw() {} };
+  const cv = $('#sea'), foot = cv && cv.closest('.foot');
+  if (!cv || !foot) return { init() {}, redraw() {} };
   const cx = cv.getContext('2d');
-  const CELL = 4, DOT = 2;
-  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
-  let W = 0, H = 0, cols = 0, rows = 0, horizon = 0, t = 0, raf = 0, on = false, last = 0;
-  let struct = null, lights = [], moon = null, C = {};
-  const hex = s => { s = s.trim().replace('#', ''); const n = parseInt(s, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-  const rgb = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
-  const mixc = (a, b, k) => rgb([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]);
+  const CELL = 3;
+  const off = document.createElement('canvas'), ox = off.getContext('2d');
+  let W = 0, H = 0, cols = 0, rows = 0, horizon = 0, deck = 0, tTop = 0;
+  let img = null, buf = null, base = null, lum = null, t = 0, raf = 0, on = false, last = 0, day = null;
+  let stars = [], wins = [], beacons = [], lamps = [], cars = [], moon = [0, 0], moonAt = null, drag = null;
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
+  const bay = (i, j) => BAYER[((j & 3) << 2) | (i & 3)];
 
-  function colours() {
-    const cs = getComputedStyle(document.documentElement), g = n => hex(cs.getPropertyValue(n));
-    const bg = g('--bg');
-    C = { city: mixc(g('--sea2'), bg, 0.1), bridge: mixc(g('--sea'), bg, 0.15), water: mixc(g('--sea2'), bg, 0.35),
-      light: rgb(g('--spark')), light2: rgb(g('--spark2')), moon: rgb(g('--spark2')), refl: mixc(g('--spark'), bg, 0.35) };
+  // colours are packed as ABGR so they drop straight into the ImageData buffer
+  const P = h => { const n = parseInt(h.slice(1), 16); return (0xff000000 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; };
+  const R = c => c & 255, G = c => c >> 8 & 255, B = c => c >> 16 & 255;
+  const mix = (a, b, k) => (0xff000000 | (B(a) + (B(b) - B(a)) * k) << 16 | (G(a) + (G(b) - G(a)) * k) << 8 | (R(a) + (R(b) - R(a)) * k)) >>> 0;
+  const L = c => (R(c) * 3 + G(c) * 6 + B(c)) / 10;
+
+  const NIGHT = {
+    sky: ['#080808', '#0a0b12', '#0d1020', '#121731', '#1a2044', '#262b57'],
+    star: '#cfd7ff', starDim: '#5a628c',
+    haze: '#161b35', hazeLit: '#232a50',
+    city: '#0f1228', cityEdge: '#1c2246', win: ['#ffd27a', '#f6b85a', '#ffe7a8', '#9db1ff'], winOff: '#141936',
+    hill: '#0d1124', hillEdge: '#1a2042', church: '#2b3360',
+    deckTop: '#7a83b4', deck: '#2a3157', deckDark: '#171c38', under: '#0b0e1f', rail: '#4a5384',
+    pier: '#151a34', pierLit: '#2e3766',
+    towerLo: '#f2f4fb', towerHi: '#7e86b0', towerShade: '#4a5280', towerEdge: '#ffffff',
+    cable: '#8f6a33', cable2: '#ffd27e',
+    lamp: '#ffc266', lampGlow: '#5a4322', post: '#3a4270',
+    water: ['#0c1027', '#0a0d21', '#080a1a', '#07091a'], ripple: '#1b2450', ripple2: '#27326a',
+    moon: '#fff6dc', moonMid: '#f3dca4', moonShade: '#cfae6c', crater: '#e2c58a', glow: '#2b3163',
+    refl: '#f6dc98', refl2: '#c9a560', red: '#ff4436', head: '#fff3c4', tail: '#ff4a3a', car: '#20264a',
+    tree: '#0b1820', treeHi: '#13262c', cloud: '#080808', cloudShade: '#080808',
+  };
+  const DAY = {
+    sky: ['#3b78c8', '#4b87d3', '#629adc', '#7eaee5', '#9dc4ee', '#c2dcf5'],
+    star: '#3b78c8', starDim: '#3b78c8',
+    haze: '#9db6d9', hazeLit: '#b8cbe6',
+    city: '#b3c0d6', cityEdge: '#e2e8f2', win: ['#7f93b8', '#8ea2c4', '#7085ad', '#9aaccc'], winOff: '#97a8c6',
+    hill: '#3f8a4e', hillEdge: '#68b46e', church: '#f4f1e6',
+    deckTop: '#ffffff', deck: '#d5dbe8', deckDark: '#a3adc6', under: '#5d6b8c', rail: '#eef1f7',
+    pier: '#8996b4', pierLit: '#c3cbdd',
+    towerLo: '#ffffff', towerHi: '#e3e8f2', towerShade: '#a9b3cc', towerEdge: '#ffffff',
+    cable: '#dfe5f0', cable2: '#ffffff',
+    lamp: '#c9cfe0', lampGlow: '#a9c3e6', post: '#c9cfe0',
+    water: ['#3f93c6', '#3685bb', '#2c76ad', '#23679e'], ripple: '#78bde6', ripple2: '#c6e8f8',
+    moon: '#fff6c4', moonMid: '#ffde7a', moonShade: '#f5bd4c', crater: '#ffe791', glow: '#d6e8f8',
+    refl: '#fff7d0', refl2: '#ffe28c', red: '#ff4436', head: '#ffffff', tail: '#ff4a3a', car: '#3b4566',
+    tree: '#2f7a3f', treeHi: '#52a45a', cloud: '#ffffff', cloudShade: '#d8e6f6',
+  };
+  let C = {};
+  const pal = d => { const S = d ? DAY : NIGHT, o = {}; for (const k in S) o[k] = Array.isArray(S[k]) ? S[k].map(P) : P(S[k]); return o; };
+
+  function isDay() {
+    if (window.KV_DAY != null) return !!window.KV_DAY;
+    const d = new Date(Date.now() + 5.5 * 3600e3), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    return m >= 360 && m < 1110;
   }
+
+  const px = (a, i, j, c) => { if (i >= 0 && i < cols && j >= 0 && j < rows) a[j * cols + i] = c; };
+  const pxa = (a, i, j, c, k) => { if (i >= 0 && i < cols && j >= 0 && j < rows) a[j * cols + i] = mix(a[j * cols + i], c, k); };
+  const rect = (a, x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) px(a, i, j, c); };
+  function line(a, x0, y0, x1, y1, f) {
+    x0 |= 0; y0 |= 0; x1 |= 0; y1 |= 0;
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let e = dx + dy, k = 0;
+    for (;;) { f(x0, y0, k++); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+  }
+  const deckAt = x => deck - Math.round(2.2 * Math.sin(Math.PI * Math.max(0, Math.min(1, x / cols))));
+
+  // where things sit: the towers start just under the "Made with" line, the sea a bit below the middle
+  function layout() {
+    const fr = foot.getBoundingClientRect(), made = $('.made', foot), scene = $('.scene', foot);
+    const madeY = made ? made.getBoundingClientRect().bottom - fr.top : H * 0.4;
+    const sc = scene ? scene.getBoundingClientRect() : null;
+    const seaY = sc ? sc.top - fr.top + sc.height * 0.4 : H * 0.7;
+    horizon = Math.round(seaY / CELL);
+    deck = horizon - 7;
+    tTop = Math.max(6, Math.round((madeY + 18) / CELL));
+    if (deck - tTop < 30) tTop = deck - 30;
+  }
+
   function build() {
     seed = 7;
-    horizon = Math.round(rows * 0.68);
-    const off = document.createElement('canvas'); off.width = cols; off.height = rows;
-    const o = off.getContext('2d');
-    o.fillStyle = '#000'; o.fillRect(0, 0, cols, rows);
-    let x = 0; lights = [];
-    while (x < cols) {
-      const w = 3 + (rnd() * 6 | 0), far = x < cols * 0.55;
-      const hgt = (far ? 4 : 6) + rnd() * (far ? 8 : 16) + (x > cols * 0.75 && x < cols * 0.85 ? 10 : 0);
-      o.fillStyle = far ? 'rgb(90,0,0)' : 'rgb(150,0,0)';
-      o.fillRect(x, horizon - hgt, w, hgt);
-      for (let k = 0; k < hgt * w * 0.08; k++) if (rnd() > 0.35) lights.push([x + (rnd() * w | 0), horizon - 1 - (rnd() * (hgt - 1) | 0), rnd() * 6.28, 0]);
-      x += w + (rnd() * 2 | 0);
+    day = isDay(); C = pal(day);
+    const a = base = new Uint32Array(cols * rows);
+    stars = []; wins = []; beacons = []; lamps = []; cars = [];
+
+    // sky: pixel-art bands with ordered dither between them; plain dark up top behind the text
+    const sky = C.sky, nb = sky.length - 1, skyStart = day ? 0 : Math.max(0, tTop - 20);
+    foot.classList.toggle('day', day);
+    for (let j = 0; j < horizon; j++) {
+      const k = Math.max(0, (j - skyStart) / Math.max(1, horizon - skyStart)), f = Math.pow(k, day ? 1 : 1.4) * nb, b0 = Math.floor(f), fr = f - b0;
+      for (let i = 0; i < cols; i++) a[j * cols + i] = j < skyStart ? sky[0] : sky[Math.min(nb, b0 + (fr > bay(i, j) ? 1 : 0))];
     }
-    const deckY = horizon - 3, p1 = Math.round(cols * 0.3), p2 = Math.round(cols * 0.56), top = Math.round(rows * 0.12);
-    o.strokeStyle = 'rgb(255,0,0)'; o.lineWidth = 1;
-    o.beginPath(); o.moveTo(0, deckY + 0.5); o.quadraticCurveTo(cols * 0.43, deckY - 3, cols, deckY + 0.5); o.stroke();
-    for (const p of [p1, p2]) {
-      o.fillStyle = 'rgb(255,0,0)';
-      o.beginPath(); o.moveTo(p - 2, deckY + 2); o.lineTo(p - 0.5, top); o.lineTo(p + 0.5, top); o.lineTo(p + 2, deckY + 2); o.closePath(); o.fill();
-      o.strokeStyle = 'rgb(200,0,0)';
-      for (let k = 1; k <= 7; k++) {
-        const yy = top + 2 + k * 0.6, span = k * (cols * 0.019);
-        o.beginPath(); o.moveTo(p, yy); o.lineTo(p - span, deckY - 1); o.stroke();
-        o.beginPath(); o.moveTo(p, yy); o.lineTo(p + span, deckY - 1); o.stroke();
+    // stars, more of them higher up
+    if (!day) for (let n = 0; n < cols * horizon * 0.004; n++) {
+      const i = rnd() * cols | 0, j = (0.25 + Math.pow(rnd(), 0.7) * 0.6) * horizon | 0, big = rnd() < 0.08;
+      stars.push([i, j, rnd() * 6.28, 0.6 + rnd() * 2, big]); px(a, i, j, C.starDim);
+    }
+
+    // far haze city across the back, then the near city at both ends
+    const city = (x0, x1, hMin, hMax, tallP, tallH, col, edge, lit) => {
+      let x = Math.round(x0 * cols);
+      while (x < x1 * cols) {
+        const w = 3 + (rnd() * 6 | 0), tall = rnd() < tallP;
+        const h = Math.round(tall ? tallH * (0.6 + rnd() * 0.4) : hMin + rnd() * (hMax - hMin));
+        const top = horizon - h;
+        rect(a, x, top, w, h, col);
+        for (let j = top; j < horizon; j++) px(a, x, j, edge);                     // lit edge on the left
+        if (tall && w > 3) {                                                       // crowns: setbacks, spires, masts
+          const kind = rnd();
+          if (kind < 0.4) { rect(a, x + 1, top - 3, w - 2, 3, col); px(a, x + 1, top - 3, edge); rect(a, x + (w >> 1), top - 8, 1, 5, col); beacons.push([x + (w >> 1), top - 9, rnd() * 6]); }
+          else if (kind < 0.7) { rect(a, x + (w >> 1), top - 6, 1, 6, edge); beacons.push([x + (w >> 1), top - 7, rnd() * 6]); }
+          else { rect(a, x, top - 2, w, 2, edge); beacons.push([x + 1, top - 3, rnd() * 6]); }
+        }
+        if (lit) {                                                                 // windows on a 2x2 grid
+          const pat = rnd();
+          for (let j = top + 2; j < horizon - 1; j += 2) {
+            const floor = rnd() > 0.35;
+            for (let i = x + 1; i < x + w - 1; i += 2) {
+              const onW = pat < 0.35 ? floor && rnd() > 0.2 : pat < 0.55 ? i === x + 1 + ((w >> 2) << 1) : rnd() > 0.62;
+              const c = onW ? C.win[rnd() * C.win.length | 0] : C.winOff;
+              px(a, i, j, c); if (onW) wins.push([i, j, c, rnd() * 6.28]);
+            }
+          }
+        }
+        x += w + (rnd() < 0.4 ? 1 : 0);
       }
-      lights.push([p, top - 1, 0, 2]);
+    };
+    city(0, 0.22, 4, 10, 0.1, 18, C.haze, C.hazeLit, false);
+    city(0.6, 1, 8, 20, 0.35, (horizon - tTop) * 0.55, C.haze, C.hazeLit, false);
+    // Bandra on the left: the hill with the church on top, low houses at its foot
+    const hx0 = 0, hx1 = Math.round(cols * 0.17), hh = Math.round((horizon - tTop) * 0.22);
+    for (let i = hx0; i <= hx1; i++) {
+      const k = (i - hx0) / (hx1 - hx0), y = Math.round(horizon - hh * Math.sin(Math.PI * Math.min(1, k * 0.9 + 0.1)));
+      for (let j = y; j < horizon; j++) px(a, i, j, j === y ? C.hillEdge : C.hill);
     }
-    for (let i = 2; i < cols; i += 5) lights.push([i, deckY - 1 + (i > cols * 0.2 && i < cols * 0.7 ? -1 : 0), i * 0.7, 1]);
-    moon = [Math.round(cols * 0.84), Math.round(rows * 0.2), 4.2];
-    const img = o.getImageData(0, 0, cols, rows).data;
-    struct = new Float32Array(cols * rows);
-    for (let k = 0; k < cols * rows; k++) struct[k] = img[k * 4] / 255;
+    const chx = Math.round(cols * 0.075), chy = horizon - hh - 1;
+    rect(a, chx - 3, chy - 5, 7, 5, C.church); rect(a, chx - 1, chy - 9, 3, 4, C.church); px(a, chx, chy - 10, C.church); px(a, chx, chy - 11, C.church);
+    px(a, chx - 1, chy - 10, C.church); px(a, chx + 1, chy - 10, C.church);
+    if (!day) { px(a, chx - 2, chy - 3, C.win[0]); px(a, chx + 2, chy - 3, C.win[0]); px(a, chx, chy - 7, C.win[2]); }
+    city(0.02, 0.2, 3, 7, 0.05, 10, C.city, C.cityEdge, true);
+    // Worli on the right: the high-rises
+    city(0.76, 1, 8, 18, 0.55, (horizon - tTop) * 0.82, C.city, C.cityEdge, true);
+
+    // trees along both shores: round pixel blobs with a lit top
+    const trees = (x0, x1) => {
+      for (let x = Math.round(x0 * cols); x < x1 * cols; x += 2 + (rnd() * 3 | 0)) {
+        const r = 1 + (rnd() * 2 | 0), cyT = horizon - 1 - r;
+        for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + 1) px(a, x + i, cyT + j, j < 0 && i <= 0 ? C.treeHi : C.tree);
+        for (let j = cyT + r; j < horizon; j++) px(a, x, j, C.tree);
+      }
+    };
+    trees(0, 0.21); trees(0.74, 1);
+    // the sea: dark bands, slightly lighter at the horizon
+    for (let j = horizon; j < rows; j++) {
+      const k = (j - horizon) / Math.max(1, rows - horizon), f = k * (C.water.length - 1), b0 = Math.floor(f);
+      for (let i = 0; i < cols; i++) a[j * cols + i] = C.water[Math.min(C.water.length - 1, b0 + (f - b0 > bay(i, j) ? 1 : 0))];
+    }
+    for (let i = 0; i < cols; i++) px(a, i, horizon, mix(C.water[0], C.ripple2, 0.5));
+
+    // the bridge: piers, the deck with its rail and lamps, then the two cable-stayed towers
+    for (let i = 3; i < cols; i += 9) { const y = deckAt(i) + 3; rect(a, i - 1, y + 1, 4, 1, C.pierLit); for (let j = y + 2; j <= horizon; j++) { px(a, i, j, C.pierLit); px(a, i + 1, j, C.pier); } }
+    for (let i = 0; i < cols; i++) {
+      const y = deckAt(i);
+      px(a, i, y - 1, i % 3 === 0 ? C.rail : mix(C.rail, C.deck, 0.5));        // rail with posts
+      px(a, i, y, C.deckTop); px(a, i, y + 1, C.deck); px(a, i, y + 2, i % 4 === 0 ? C.deck : C.deckDark); px(a, i, y + 3, C.under);
+      if (i % 4 === 0) px(a, i, y + 4, C.under);
+    }
+    const towersAt = [[Math.round(cols * 0.3), 1], [Math.round(cols * 0.6), 0.72]];
+    const pylons = [];
+    for (const [tx, hk] of towersAt) {
+      const top = Math.round(deck - (deck - tTop) * hk), h = deck - top;
+      const yJ = deck - Math.round(h * 0.3), spread = Math.max(4, Math.round(h * 0.13));
+      pylons.push({ tx, top, yJ, spread, h });
+      // cables first, so the tower sits in front: a semi-fan from the upper pylon down to the deck, both sides
+      // fewer cables, spaced apart, each with a row of small lights along it
+      const n = Math.max(6, Math.min(10, Math.round(h / 8))), reach = cols * 0.17 * hk;
+      for (let k = 0; k < n; k++) {
+        const ay = top + 4 + Math.round(k * (h * 0.42) / (n - 1)), dx = Math.round(reach * (1 - k / n * 0.85));
+        for (const dir of [-1, 1]) {
+          const ex = tx + dir * dx, ey = deckAt(ex) - 1;
+          line(a, tx, ay, ex, ey, (i, j, s) => px(a, i, j, s % 5 === 2 ? C.cable2 : C.cable));
+        }
+      }
+    }
+    for (const { tx, top, yJ, spread, h } of pylons) {
+      const shade = (y, side) => { const k = Math.max(0, Math.min(1, (horizon - y) / (horizon - top))); const c = mix(C.towerLo, C.towerHi, Math.pow(k, 0.8)); return side < 0 ? mix(c, C.towerEdge, 0.25) : side > 0 ? mix(c, C.towerShade, 0.55) : c; };
+      // legs: from the water up to where they meet above the deck (the inverted Y)
+      for (const dir of [-1, 1]) {
+        line(a, tx + dir * spread, horizon, tx + dir * 2, yJ, (i, j) => { px(a, i - 1, j, shade(j, -1)); px(a, i, j, shade(j, 0)); px(a, i + 1, j, shade(j, 1)); });
+      }
+      // a crossbeam under the deck between the legs
+      const cb = deck + 4; for (let i = tx - spread + 2; i <= tx + spread - 1; i++) px(a, i, cb, shade(cb, 1));
+      // the single pylon above: 3 wide, 2 at the very top, with a cap
+      // the single pylon above: 4 wide lower down, 3 near the top, lit on the left, shaded on the right
+      for (let j = top; j <= yJ + 1; j++) {
+        const wide = j > top + h * 0.22;
+        px(a, tx - 2, j, shade(j, -1)); px(a, tx - 1, j, shade(j, 0)); px(a, tx, j, shade(j, 0));
+        if (wide) px(a, tx + 1, j, shade(j, 1));
+        if (j % 6 === 0 && j > top + 3) px(a, tx - 1, j, mix(shade(j, 0), C.towerShade, 0.35));   // joints in the concrete
+      }
+      px(a, tx - 1, top - 1, C.towerEdge); px(a, tx, top - 1, C.towerEdge); px(a, tx - 1, top - 2, C.towerEdge);
+      beacons.push([tx, top - 2, 1.3]);
+      // floodlights at the foot of each leg
+      if (!day) for (const dir of [-1, 1]) for (let r = 1; r < 4; r++) pxa(a, tx + dir * spread + (dir < 0 ? 0 : 1), horizon - r, C.towerLo, 0.5 / r);
+    }
+    // sodium lamps along the deck, each with a small warm glow
+    for (let i = 2; i < cols; i += 5) {
+      const y = deckAt(i);
+      px(a, i, y - 2, C.post); px(a, i, y - 3, C.post); px(a, i + 1, y - 3, C.lamp);
+      if (!day) { lamps.push([i + 1, y - 3]); pxa(a, i, y - 4, C.lamp, 0.25); pxa(a, i + 2, y - 3, C.lamp, 0.3); pxa(a, i + 1, y - 4, C.lamp, 0.3); pxa(a, i + 1, y - 2, C.lamp, 0.25); }
+    }
+    // cars both ways
+    seed = 11;
+    cars = Array.from({ length: Math.max(5, cols / 22 | 0) }, (_, i) => ({ dir: i % 2 ? -1 : 1, off: rnd(), sp: 16 + rnd() * 10 }));
+
+    lum = new Uint8Array(cols * rows);
+    for (let k = 0; k < a.length; k++) lum[k] = L(a[k]);
+    if (!moonAt) moonAt = [0.84, Math.max(0.08, (tTop + 6) / rows)];
+    moon = [Math.round(cols * moonAt[0]), Math.round(rows * moonAt[1])];
   }
+
   function size() {
-    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-    W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const r = foot.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cols = Math.ceil(W / CELL); rows = Math.ceil(H / CELL);
-    colours(); build();
+    off.width = cols; off.height = rows;
+    img = ox.createImageData(cols, rows); buf = new Uint32Array(img.data.buffer);
+    layout(); build();
   }
+
   function draw() {
-    cx.clearRect(0, 0, W, H);
-    const city = [], bridge = [], water = [], refl = [];
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-      const b = BAYER[((j & 3) << 2) | (i & 3)];
-      if (j < horizon) {
-        const d = struct[j * cols + i];
-        if (d > 0.9 && d > b) bridge.push(i, j); else if (d > 0.2 && d * 0.95 > b) city.push(i, j);
-      } else {
-        const dep = j - horizon, wob = Math.round(Math.sin(j * 0.9 + t * 1.6 + i * 0.05) * (1 + dep * 0.08));
-        const mj = horizon - 1 - dep, mi = i + wob;
-        const m = mj >= 0 && mi >= 0 && mi < cols ? struct[mj * cols + mi] : 0;
-        if (0.1 + dep * 0.012 + m * 0.4 > b) water.push(i, j);
+    if (!buf) return;
+    if (isDay() !== day) build();
+    buf.set(base);
+    const a = buf;
+    // stars twinkle
+    for (const [i, j, ph, sp, big] of stars) {
+      const s = Math.sin(t * sp + ph);
+      if (s > 0.2) { px(a, i, j, C.star); if (big && s > 0.7) { pxa(a, i - 1, j, C.star, 0.5); pxa(a, i + 1, j, C.star, 0.5); pxa(a, i, j - 1, C.star, 0.5); pxa(a, i, j + 1, C.star, 0.5); } }
+    }
+    // clouds by day, drifting slowly
+    if (day) for (let k = 0; k < 6; k++) {
+      const w = 18 + (k * 7) % 16, cyC = [9, tTop + 6, tTop + 15][k % 3];   // above the quote, or beside the tower tops: never behind the text
+      const cxC = Math.round(((k * 0.19 + t * 0.004 * (1 + k % 3)) % 1.2 - 0.1) * cols);
+      for (let i = 0; i < w; i++) {
+        const hgt = Math.round(3 + 3 * Math.sin(Math.PI * i / w) + (i % 7 < 3 ? 1 : 0));
+        for (let j = 0; j < hgt; j++) px(a, cxC + i, cyC - j, j === 0 ? C.cloudShade : C.cloud);
       }
     }
-    const put = (arr, col, sz = DOT) => { cx.fillStyle = col; for (let k = 0; k < arr.length; k += 2) cx.fillRect(arr[k] * CELL, arr[k + 1] * CELL, sz, sz); };
-    put(city, C.city); put(water, C.water); put(bridge, C.bridge);
-    const [mx, my, mr] = moon;
-    cx.fillStyle = C.moon;
-    for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) if (i * i + j * j <= mr * mr && !((i + 2) ** 2 + (j - 1) ** 2 <= (mr - 0.6) ** 2)) cx.fillRect((mx + i) * CELL, (my + j) * CELL, DOT + 1, DOT + 1);
+    // a few windows switch off and on slowly
+    for (let k = 0; k < wins.length; k += 7) { const [i, j, c, ph] = wins[k]; if (Math.sin(t * 0.25 + ph * 9) < -0.85) px(a, i, j, C.winOff); }
+    // red lights blink
+    for (const [i, j, ph] of beacons) if (Math.sin(t * 2.4 + ph) > 0) { px(a, i, j, C.red); if (!day) { pxa(a, i - 1, j, C.red, 0.35); pxa(a, i + 1, j, C.red, 0.35); } }
+    // cars
+    for (const c of cars) {
+      const f = ((t / c.sp + c.off) % 1 + 1) % 1, x = Math.round(c.dir > 0 ? f * cols : (1 - f) * cols), y = deckAt(x) - 1;
+      px(a, x, y, C.car); px(a, x - c.dir, y, C.car);
+      px(a, x + (c.dir > 0 ? 1 : -1), y, c.dir > 0 ? C.head : C.tail);
+      if (!day && c.dir > 0) pxa(a, x + 2, y, C.head, 0.4);
+    }
+    // the moon (or sun) and its glow
+    const [mx, my] = moon, mr = 6;
+    for (let j = -mr * 3; j <= mr * 3; j++) for (let i = -mr * 3; i <= mr * 3; i++) {
+      const d = Math.hypot(i, j); if (d <= mr || d > mr * 3) continue;
+      const k = 1 - (d - mr) / (mr * 2); if (k * 0.55 > bay(mx + i, my + j) + 0.2) pxa(a, mx + i, my + j, C.glow, 0.5 * k);
+    }
+    for (let j = -mr; j <= mr; j++) for (let i = -mr; i <= mr; i++) {
+      const d = Math.hypot(i, j); if (d > mr + 0.3) continue;
+      if (!day && Math.hypot(i - mr * 0.55, j + mr * 0.15) < mr * 0.86) continue;    // the shadow that makes the crescent
+      let c = d > mr - 1 ? C.moonShade : i + j < -2 ? C.moon : C.moonMid;
+      if (!day && ((i === -4 && j === 1) || (i === -3 && j === -3) || (i === -5 && j === -1))) c = C.crater;
+      px(a, mx + i, my + j, c);
+    }
+    if (day) for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4 + t * 0.2, r0 = mr + 3 + (k % 2); for (let r = r0; r < r0 + 2; r++) px(a, mx + Math.round(Math.cos(an) * r), my + Math.round(Math.sin(an) * r), C.moonMid); }
+
+    // the water: everything bright above shimmers below, broken into strokes
+    const D = rows - horizon;
     for (let j = horizon + 1; j < rows; j++) {
-      const w = Math.sin(j * 1.7 + t * 2) * 2 | 0, len = 1 + ((j * 7 + (t * 3 | 0)) % 3);
-      if ((j + (t * 4 | 0)) % 2) for (let k = 0; k < len; k++) refl.push(mx + w + k - 1, j);
+      const d = j - horizon, sj = horizon - 1 - Math.floor(d * 0.95);
+      if (sj < 0) break;
+      const shift = Math.round(Math.sin(j * 0.75 + t * 2.1) * (1 + d * 0.05)), fade = 0.75 - (d / D) * 0.45;
+      for (let i = 0; i < cols; i++) {
+        const si = i + shift; if (si < 0 || si >= cols) continue;
+        const src = sj * cols + si, lv = lum[src];
+        if (lv > (day ? 175 : 70) && ((i + j + (t * 4 | 0)) % 3 !== 0)) pxa(a, i, j, base[src], fade * (day ? 0.35 : 0.6));
+      }
+      // little ripple dashes
+      if (j % 3 === 0) for (let i = (j * 7 + (t * 6 | 0)) % 11; i < cols; i += 11 + (j % 5)) { px(a, i, j, C.ripple); px(a, i + 1, j, C.ripple); if (j % 2) px(a, i + 2, j, C.ripple2); }
     }
-    put(refl, C.refl);
-    for (const [x, y, ph, kind] of lights) {
-      if (kind === 0 && Math.sin(t * 0.7 + ph * 5) < -0.2) continue;
-      if (kind === 2 && Math.sin(t * 3) < 0) continue;
-      cx.fillStyle = kind === 1 ? C.light2 : C.light;
-      cx.fillRect(x * CELL, y * CELL, DOT + 1, DOT + 1);
+    // the moon's path on the water, right under it, wider near the horizon
+    if (my < horizon) for (let j = horizon + 1; j < rows; j++) {
+      const d = j - horizon; if ((j + (t * 3 | 0)) % 2) continue;
+      const w = Math.max(1, Math.round((1 - d / D) * 6 * (0.6 + 0.4 * Math.sin(j * 1.3 + t * 3)))), cxm = mx + Math.round(Math.sin(j * 0.9 + t * 2) * 2) - (day ? 0 : 2);
+      const k = 0.9 - (d / D) * 0.55;
+      for (let i = -w; i <= w; i++) pxa(a, cxm + i, j, Math.abs(i) < w * 0.5 ? C.refl : C.refl2, k);
     }
-    const deckY = horizon - 3;
-    for (const [sp, off, dir] of [[9, 0, 1], [7, 0.4, -1]]) {
-      const f = ((t / sp + off) % 1 + 1) % 1, x = Math.round((dir > 0 ? f : 1 - f) * cols);
-      const y = Math.round(deckY - 1 - 3 * Math.sin(Math.PI * x / cols) * 0.6);
-      cx.fillStyle = dir > 0 ? C.light2 : C.light;
-      cx.fillRect(x * CELL, y * CELL, DOT + 2, DOT + 1);
-    }
+    // lamp glows on the water, straight below each lamp
+    if (!day) for (const [i] of lamps) for (let j = horizon + 2; j < Math.min(rows, horizon + 26); j += 2) if (Math.sin(t * 3 + i + j) > 0.1) pxa(a, i + Math.round(Math.sin(j + t * 2)), j, C.lamp, 0.45 * (1 - (j - horizon) / 26));
+
+    ox.putImageData(img, 0, 0);
+    cx.imageSmoothingEnabled = false;
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.clearRect(0, 0, cv.width, cv.height);
+    cx.drawImage(off, 0, 0, cols * CELL * (cv.width / W), rows * CELL * (cv.height / H));
   }
   function loop(now) {
     if (now - last > 50) { t += Math.min(0.1, (now - last) / 1000 || 0.05); last = now; draw(); }
     raf = on && !document.hidden ? requestAnimationFrame(loop) : 0;
   }
+
+  // drag the moon anywhere over the footer
+  function cell(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / CELL, (e.clientY - r.top) / CELL]; }
+  const onMoon = (x, y) => Math.hypot(x - moon[0], y - moon[1]) < 9;
+  // an invisible handle sits on the moon, so a finger can drag it without scrolling the page
+  const grab = document.createElement('span');
+  grab.className = 'moon-grab'; grab.setAttribute('aria-hidden', 'true');
+  const place = () => { grab.style.left = (moon[0] * CELL - 27) + 'px'; grab.style.top = (moon[1] * CELL - 27) + 'px'; };
+  function down(e) {
+    if (e.target.closest('a, button')) return;
+    const [x, y] = cell(e);
+    if (e.target !== grab && !onMoon(x, y)) return;
+    drag = [x - moon[0], y - moon[1]];
+    foot.setPointerCapture(e.pointerId); foot.style.cursor = 'grabbing'; e.preventDefault();
+    SFX.play('pop', { x: e.clientX });
+  }
+  function move(e) {
+    const [x, y] = cell(e);
+    if (!drag) { foot.style.cursor = onMoon(x, y) ? 'grab' : ''; return; }
+    moon[0] = Math.round(Math.max(7, Math.min(cols - 7, x - drag[0])));
+    moon[1] = Math.round(Math.max(7, Math.min(horizon - 8, y - drag[1])));
+    moonAt = [moon[0] / cols, moon[1] / rows];
+    place();
+    if (!raf) draw();
+  }
+  function up(e) { if (!drag) return; drag = null; foot.style.cursor = 'grab'; SFX.play('tick', { x: e.clientX }); if (!raf) draw(); }
+
   function init() {
     size(); draw();
-    new ResizeObserver(() => { size(); draw(); }).observe(cv);
+    foot.appendChild(grab); place();
+    new ResizeObserver(() => { size(); draw(); place(); }).observe(foot);
     new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf && !reduced) raf = requestAnimationFrame(loop); }, { rootMargin: '100px' }).observe(cv);
+    foot.addEventListener('pointerdown', down);
+    foot.addEventListener('pointermove', move);
+    foot.addEventListener('pointerup', up);
+    foot.addEventListener('pointercancel', up);
+    setInterval(() => { if (!raf) draw(); }, 60e3);   // day turns to night even when still
   }
-  return { init, redraw() { if (cols) { colours(); draw(); } } };
+  return { init, redraw() { if (cols) draw(); } };
 })();
 
 /* ───────────── project card ───────────── */
@@ -812,19 +1060,32 @@ function footer() {
     n.innerHTML = [...txt].map(c => /\d/.test(c)
       ? `<span class="dg" aria-hidden="true"><span class="strip" data-d="${c}">${'0123456789'.split('').map(d => `<span>${d}</span>`).join('')}</span></span>`
       : `<span class="sep" aria-hidden="true">${c}</span>`).join('');
-    const go = () => $$('.strip', n).forEach((el, i) => setTimeout(() => { el.style.transform = `translateY(-${el.dataset.d}0%)`; }, reduced ? 0 : i * 90));
+    // once the digits land, swap the rolling strips for plain text so the number has its natural spacing
+    const settle = () => { n.textContent = txt; n.classList.add('done'); };
+    const go = () => { const st = $$('.strip', n); st.forEach((el, i) => setTimeout(() => { el.style.transform = `translateY(-${el.dataset.d}0%)`; }, reduced ? 0 : i * 90)); setTimeout(settle, reduced ? 0 : 1250 + st.length * 90); };
     if (reduced) return go();
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(go, 150); SFX.play('tick'); } }, { threshold: 0.6 });
     io.observe(n);
   }
+  // no numbers yet
+  const nobody = () => { const t = n.closest('.hn-t'); if (t) t.textContent = 'you crossed this bridge. hi!'; };
   fetch('/api/insights', { headers: { accept: 'application/json' } })
     .then(r => r.ok ? r.json() : null)
     .then(d => {
-      const v = d && d.configured ? (d.now.visits || 0) + (d.before.visits || 0) : 0;
-      if (v) roll(v); else { n.textContent = 'everyone'; n.classList.add('word'); $('.hi small').textContent = 'who made it this far'; }
+      const v = d && d.configured ? (d.total ?? (d.now.visits || 0) + (d.before.visits || 0)) : 0;
+      if (v) roll(v); else nobody();
     })
-    .catch(() => { n.textContent = 'everyone'; n.classList.add('word'); });
-  // latest public push → "what I'm doing now"
+    .catch(nobody);
+  // the song the CD player has in (cd.js sends kv:song)
+  const song = $('#fsong');
+  const showSong = (t, playing) => {
+    if (!song || !t) return;
+    $('#fs-img').src = t.cover || ''; $('#fs-title').textContent = t.title;
+    $('#fs-sub').textContent = (playing ? 'playing here · ' : 'on repeat · ') + t.artist;
+    song.classList.toggle('on', !!playing);
+  };
+  document.addEventListener('kv:song', e => showSong(e.detail.track, e.detail.playing));
+  // latest public push
   const ago = t => {
     const m = Math.round((Date.now() - new Date(t)) / 60000);
     if (m < 60) return `${Math.max(1, m)} min ago`;
@@ -836,19 +1097,22 @@ function footer() {
   window.KVGitHub.repos().then(list => {
     const r = list.slice().sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at))[0];
     if (!r) throw 0;
-    now.innerHTML = `Pushing to <a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.name)}</a>${r.description ? ` <span class="dim">· ${esc(r.description)}</span>` : ''} <span class="mono when">${ago(r.pushed_at)}</span>`;
-  }).catch(() => { now.innerHTML = 'Building small, calm tools. <a href="https://github.com/Kv-404" target="_blank" rel="noopener">GitHub ↗</a>'; });
+    now.innerHTML = `pushed to <a href="${esc(r.html_url)}" target="_blank" rel="noopener"${r.description ? ` title="${esc(r.description)}"` : ''}>${esc(r.name)}</a> <span class="when">· ${ago(r.pushed_at)}</span>`;
+  }).catch(() => { now.innerHTML = '<a href="https://github.com/Kv-404" target="_blank" rel="noopener">@Kv-404</a>'; });
 }
 
 function github() {
   const box = $('#cal');
+  if (!box) return;
+  window.KVGitHub.render(box, window.KVGitHub.blank(), { sk: true });
+  const data = window.KVGitHub.load();
   const io = new IntersectionObserver(async ([e]) => {
     if (!e.isIntersecting) return;
     io.disconnect();
     try {
-      const days = await window.KVGitHub.load();
-      window.KVGitHub.render(box, days);
+      window.KVGitHub.render(box, await data);
     } catch (err) {
+      box.classList.remove('sk');
       box.innerHTML = '<a class="mono" href="https://github.com/Kv-404" target="_blank" rel="noopener">See activity on GitHub ↗</a>';
     }
   }, { rootMargin: '300px' });
@@ -879,8 +1143,37 @@ function wire() {
   document.addEventListener('kv:theme', () => { Wave.redraw(); Sea.redraw(); });
 }
 
+
+/* the "my college runs on this" note: its arrow tip lands on the middle of the Aayam row, whatever the text size */
+function pinNotes() {
+  const go = () => $$('.note[data-pin]').forEach(note => {
+    const row = $('.row[href="/' + note.dataset.pin + '"]'), head = $('.arr', note);
+    if (!row || !head || !note.offsetParent) return;
+    const r = row.getBoundingClientRect(), a = head.getBoundingClientRect();
+    const tip = a.top + a.height * (42 / 70);           // arrow tip sits at y=42 of the 70-tall arrow
+    note.style.top = (parseFloat(getComputedStyle(note).top) + (r.top + r.height / 2 - tip)) + 'px';
+  });
+  go(); if (document.fonts) document.fonts.ready.then(go);
+  addEventListener('resize', go, { passive: true });
+}
+
+/* ───────────── reveal ─────────────
+   Everything below the fold enters the same way: opacity lands fast, the rise settles
+   without a bounce. Only opacity and transform, so it never repaints the page. */
+function reveal() {
+  if (reduced || !('IntersectionObserver' in window)) return;
+  const els = $$('section.block > :not(.note):not(.peek), .foot > *').filter(el => el.getBoundingClientRect().top > innerHeight);
+  els.forEach(el => el.classList.add('rv'));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('on'); io.unobserve(e.target);
+  }), { rootMargin: '0px 0px -8% 0px' });
+  els.forEach(el => io.observe(el));
+}
+
 /* ───────────── boot ───────────── */
 renderRows();
+pinNotes();
 wire();
 clock();
 Wave.init();
@@ -889,6 +1182,7 @@ greet();
 ticks();
 github();
 footer();
+reveal();
 const start = location.pathname.replace(/^\/|\/$/g, '');
 if (bySlug[start]) { history.replaceState({ p: start }, '', '/' + start); Card.open(start, { push: false, sound: false }); }
 })();
