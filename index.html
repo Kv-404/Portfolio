@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KV</title>
 <meta name="description" content="KV. CSE student in Mumbai. Aayam, Foyer, Aayam ID and a few experiments.">
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#080808">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/cd.css">
+<link rel="stylesheet" href="/arcade.css">
 </head>
 <body>
 <a class="skip" href="#work">Skip to work</a>
@@ -121,6 +123,33 @@
       <path d="M14 34c3-1 5 1 8 0s5-2 8-1" fill="none" stroke="#6ea8ff" stroke-width="1.6" stroke-linecap="round"/>
       <circle cx="6.6" cy="34.6" r="1.4" fill="#2a1f4a"/>
     </symbol>
+    <symbol id="s-tape" viewBox="0 0 40 40">
+      <rect x="4" y="9" width="32" height="22" rx="3" fill="#e8604c" stroke="#3a1a14" stroke-width="1.6"/>
+      <rect x="8" y="12" width="24" height="10" rx="1.5" fill="#fff5e1" stroke="#3a1a14" stroke-width="1.2"/>
+      <rect x="12" y="15.5" width="16" height="5" rx="2.5" fill="#2a2320"/>
+      <circle cx="15" cy="18" r="1.8" fill="#fff5e1"/><circle cx="25" cy="18" r="1.8" fill="#fff5e1"/>
+      <path d="M11 31l3-5h12l3 5" fill="#c94b38" stroke="#3a1a14" stroke-width="1.2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="arr-swoop" viewBox="0 0 120 70">
+      <path d="M114 12C90 6 70 18 58 32 44 48 30 52 12 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22 40 12 48l12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="arr-loop" viewBox="0 0 120 70">
+      <path d="M116 14C96 12 84 30 72 30 58 30 60 12 72 14 86 16 80 46 52 52 38 55 24 52 12 46" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M19 37l-7 9 11 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="arr-zig" viewBox="0 0 120 70">
+      <path d="M112 10 98 26 88 14 74 32 62 20C54 36 36 46 12 46" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M21 38l-9 8 11 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="arr-hook" viewBox="0 0 120 70">
+      <path d="M100 60C112 34 96 10 66 12 42 14 24 24 14 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 28l2 12 11-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="arr-curl" viewBox="0 0 120 70">
+      <path d="M116 34C104 10 80 8 82 26 84 40 102 36 98 24 92 8 58 20 40 34 30 42 20 44 10 42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M19 34l-9 8 10 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
     <symbol id="arrow-l" viewBox="0 0 120 60">
       <path d="M116 8c-14 4-30 6-44 18-10 9-18 20-40 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       <path d="M40 41c-4 4-8 7-10 9 3 1 8 1 12 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -150,18 +179,18 @@
 
   <div class="wavebox">
     <canvas id="wave" aria-label="Dotted sea. Move your mouse through it; a small dot creature lives in it." role="img"></canvas>
-    <p class="note l" style="top:34px"><svg class="arr" aria-hidden="true"><use href="#arrow-r"/></svg>drag your mouse through the water. someone lives in there</p>
+    <p class="note l" style="top:30px;--t:3deg"><svg class="arr" aria-hidden="true"><use href="#arr-loop"/></svg><span class="nt">someone lives in the water</span></p>
   </div>
 
   <section class="hero" data-sec="Top" style="--c:var(--ink)">
-    <p class="who"><b>KV</b><span class="sep" aria-hidden="true"></span><span class="mono dim loc"><i aria-hidden="true"></i>Mumbai, India · <time id="clock">--:--</time></span></p>
+    <p class="who"><b>KV</b><span class="sep" aria-hidden="true"></span><span class="mono dim loc"><svg class="globe" viewBox="0 0 20 20" aria-hidden="true"><circle class="gl-o" cx="10" cy="10" r="8"/><path class="gl-l" d="M2.6 7h14.8M2.6 13h14.8M2 10h16"/><ellipse class="gl-m m1" cx="10" cy="10" rx="3.5" ry="8"/><ellipse class="gl-m m2" cx="10" cy="10" rx="7" ry="8"/><circle class="gl-pin" cx="12.6" cy="8.6" r="1.6"/></svg>Mumbai, India · <time id="clock">--:--</time></span></p>
     <h1>I build small, <span class="scrib">calm tools.<svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10c30-5 62-7 98-5 30 1.6 58 3.4 96-1M14 13.5c40-3 92-3 150-.5" pathLength="1"/></svg></span></h1>
     <p class="lede">CSE student in Mumbai, studying cybersecurity and networking. I make software a person can still read a month later: a timetable my college runs on (<b style="--a:var(--orange)">Aayam</b>), a new tab page (<b style="--a:var(--green)">Foyer</b>), and a few experiments.</p>
   </section>
 
   <section class="block" id="work" data-sec="Work" style="--c:var(--blue)">
     <h2 class="bh"><svg class="stk" style="--r:-7deg" aria-hidden="true"><use href="#s-folder"/></svg>Work <span class="hint mono">click a row</span></h2>
-    <p class="note r" style="top:196px"><svg class="arr" aria-hidden="true"><use href="#arrow-l"/></svg>my college runs its timetable on this one</p>
+    <p class="note r" style="top:178px;--t:-4deg"><svg class="arr" aria-hidden="true"><use href="#arr-curl"/></svg><span class="nt">my college runs on this</span></p>
     <div class="grp"><span class="yr mono">2026</span>
       <ul class="rows" id="rows-main"></ul>
     </div>
@@ -170,40 +199,17 @@
     </div>
   </section>
 
-  <section class="block" id="links" data-sec="Links" style="--c:var(--green)">
-    <h2 class="bh"><svg class="stk" style="--r:5deg" aria-hidden="true"><use href="#s-plane"/></svg>Links</h2>
-    <p class="note r" style="top:64px"><svg class="arr" aria-hidden="true"><use href="#arrow-l"/></svg>say hi anywhere</p>
+  <section class="block" id="links" data-sec="Socials" style="--c:var(--green)">
+    <h2 class="bh"><svg class="stk" style="--r:5deg" aria-hidden="true"><use href="#s-plane"/></svg>Socials</h2>
+    <p class="note l" style="top:70px;--t:-3deg"><svg class="arr" aria-hidden="true"><use href="#arr-swoop"/></svg><span class="nt">say hi!</span></p>
     <ul class="links">
-      <li><a href="https://github.com/Kv-404" target="_blank" rel="noopener" data-sfx="click" style="--b:var(--ink)"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-github"/></svg><span class="nmx">GitHub</span><span class="mono dim">@Kv-404</span></a></li>
-      <li><a href="https://www.linkedin.com/in/kv404" target="_blank" rel="noopener" data-sfx="click" style="--b:#0a66c2"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-linkedin"/></svg><span class="nmx">LinkedIn</span><span class="mono dim">kv404</span></a></li>
-      <li><a href="https://x.com/Kv404_" target="_blank" rel="noopener" data-sfx="click" style="--b:var(--ink)"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-x"/></svg><span class="nmx">X</span><span class="mono dim">@Kv404_</span></a></li>
-      <li><a href="https://bsky.app/profile/kv404.dev" target="_blank" rel="noopener" data-sfx="click" style="--b:#1185fe"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-bluesky"/></svg><span class="nmx">Bluesky</span><span class="mono dim">kv404.dev</span></a></li>
-      <li><a href="https://www.instagram.com/theycallmekv__/" target="_blank" rel="noopener" data-sfx="click" style="--b:#e4405f"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-instagram"/></svg><span class="nmx">Instagram</span><span class="mono dim">theycallmekv__</span></a></li>
-      <li><button type="button" class="copy" data-copy="Kv404@protonmail.com" data-copy-label="Email copied" style="--b:#8b6cff"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-protonmail"/></svg><span class="nmx">Email</span><span class="mono dim"><span class="cv">Kv404@protonmail.com</span><span class="ct">click to copy</span></span></button></li>
+      <li class="soc" style="--b:#2b3137"><a href="https://github.com/Kv-404" target="_blank" rel="noopener" data-sfx="click"><span class="tile"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-github"/></svg></span><span class="nm"><b>GitHub</b><span class="mono">@Kv-404</span></span><i class="go" aria-hidden="true">↗</i></a><button type="button" class="cpy" data-copy="https://github.com/Kv-404" data-copy-label="link copied" aria-label="Copy GitHub link"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10"/></svg></button></li>
+      <li class="soc" style="--b:#0a66c2"><a href="https://www.linkedin.com/in/kv404" target="_blank" rel="noopener" data-sfx="click"><span class="tile"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-linkedin"/></svg></span><span class="nm"><b>LinkedIn</b><span class="mono">in/kv404</span></span><i class="go" aria-hidden="true">↗</i></a><button type="button" class="cpy" data-copy="https://linkedin.com/in/kv404" data-copy-label="link copied" aria-label="Copy LinkedIn link"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10"/></svg></button></li>
+      <li class="soc" style="--b:#000000"><a href="https://x.com/Kv404_" target="_blank" rel="noopener" data-sfx="click"><span class="tile"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-x"/></svg></span><span class="nm"><b>X</b><span class="mono">@Kv404_</span></span><i class="go" aria-hidden="true">↗</i></a><button type="button" class="cpy" data-copy="https://x.com/Kv404_" data-copy-label="link copied" aria-label="Copy X link"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10"/></svg></button></li>
+      <li class="soc" style="--b:#1185fe"><a href="https://bsky.app/profile/kv404.dev" target="_blank" rel="noopener" data-sfx="click"><span class="tile"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-bluesky"/></svg></span><span class="nm"><b>Bluesky</b><span class="mono">@kv404.dev</span></span><i class="go" aria-hidden="true">↗</i></a><button type="button" class="cpy" data-copy="https://bsky.app/profile/kv404.dev" data-copy-label="link copied" aria-label="Copy Bluesky link"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10"/></svg></button></li>
+      <li class="soc" style="--b:#e4405f"><a href="https://www.instagram.com/theycallmekv__/" target="_blank" rel="noopener" data-sfx="click"><span class="tile ig"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-instagram"/></svg></span><span class="nm"><b>Instagram</b><span class="mono">@theycallmekv__</span></span><i class="go" aria-hidden="true">↗</i></a><button type="button" class="cpy" data-copy="https://instagram.com/theycallmekv__" data-copy-label="link copied" aria-label="Copy Instagram link"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10"/></svg></button></li>
+      <li class="soc mail" style="--b:#6d4aff"><button type="button" class="mailbtn" data-copy="Kv404@protonmail.com" data-copy-label="email copied!"><span class="tile"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-protonmail"/></svg></span><span class="nm"><b>Email</b><span class="mono">Kv404@protonmail.com</span></span><span class="tap mono">click to copy</span></button></li>
     </ul>
-  </section>
-
-  <section class="block" id="support" data-sec="Support" style="--c:var(--pink)">
-    <h2 class="bh"><svg class="stk" style="--r:-5deg" aria-hidden="true"><use href="#s-cup"/></svg>Support</h2>
-    <p class="note r" style="top:96px"><svg class="arr" aria-hidden="true"><use href="#arrow-l"/></svg>coffee keeps the side projects alive</p>
-    <p class="txt">Everything here is free and open source. If Foyer or Aayam saved you some time, you can help keep them going.</p>
-    <div class="give">
-      <a class="gbtn spon" href="https://github.com/sponsors/Kv-404" target="_blank" rel="noopener" data-sfx="click"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-githubsponsors"/></svg><span><b>Sponsor</b><small>on GitHub Sponsors</small></span><i aria-hidden="true">↗</i></a>
-      <a class="gbtn bmc" href="https://buymeacoffee.com/404kv" target="_blank" rel="noopener" data-sfx="click"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-buymeacoffee"/></svg><span><b>Buy me a coffee</b><small>buymeacoffee.com/404kv</small></span><i aria-hidden="true">↗</i></a>
-    </div>
-  </section>
-
-  <section class="block" id="stack" data-sec="Stack" style="--c:var(--orange)">
-    <h2 class="bh"><svg class="stk" style="--r:4deg" aria-hidden="true"><use href="#s-blocks"/></svg>Stack</h2>
-    <p class="note r" style="top:230px"><svg class="arr" aria-hidden="true"><use href="#arrow-l"/></svg>networking + security is what the degree is about</p>
-    <div class="stack">
-      <div class="sg" style="--c:var(--blue)"><h3><span>01</span>Languages</h3><div class="chips"><span class="chip" style="--b:#ed8b00"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-openjdk"/></svg>Java</span><span class="chip" style="--b:#4b8bbe"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-python"/></svg>Python</span><span class="chip" style="--b:#a8b9cc"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-c"/></svg>C</span><span class="chip" style="--b:#3c8fd6"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-cplusplus"/></svg>C++</span><span class="chip" style="--b:#dea584"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-rust"/></svg>Rust</span><span class="chip" style="--b:#3178c6"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-typescript"/></svg>TypeScript</span><span class="chip" style="--b:#f7df1e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-javascript"/></svg>JavaScript</span><span class="chip" style="--b:#40c4ff"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-dart"/></svg>Dart</span><span class="chip dot" style="--b:#e48e00">SQL</span><span class="chip" style="--b:#5586a4"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-opengl"/></svg>GLSL</span></div></div>
-      <div class="sg" style="--c:var(--violet)"><h3><span>02</span>Web & 3D</h3><div class="chips"><span class="chip" style="--b:#61dafb"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-react"/></svg>React</span><span class="chip" style="--b:#5fa04e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-nodedotjs"/></svg>Node.js</span><span class="chip" style="--b:#9499ff"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-vite"/></svg>Vite</span><span class="chip" style="--b:#06b6d4"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-tailwindcss"/></svg>Tailwind CSS</span><span class="chip" style="--b:var(--ink)"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-threedotjs"/></svg>Three.js</span><span class="chip" style="--b:#e34f26"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-html5"/></svg>HTML</span><span class="chip" style="--b:#2965f1"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-css3"/></svg>CSS</span></div></div>
-      <div class="sg" style="--c:var(--green)"><h3><span>03</span>Networking</h3><div class="chips"><span class="chip" style="--b:#1679a7"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-wireshark"/></svg>Wireshark</span><span class="chip" style="--b:#1ba0d7"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-cisco"/></svg>Cisco Packet Tracer</span><span class="chip dot" style="--b:var(--green)">TCP/IP</span><span class="chip dot" style="--b:var(--green)">DNS</span><span class="chip dot" style="--b:var(--green)">HTTP</span><span class="chip dot" style="--b:var(--green)">OSI model</span></div></div>
-      <div class="sg" style="--c:var(--pink)"><h3><span>04</span>Security & systems</h3><div class="chips"><span class="chip" style="--b:#fcc624"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-linux"/></svg>Linux</span><span class="chip" style="--b:#4eaa25"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-gnubash"/></svg>Bash</span><span class="chip dot" style="--b:var(--pink)">Cryptography</span><span class="chip dot" style="--b:var(--pink)">Network security</span><span class="chip dot" style="--b:var(--pink)">Web security</span></div></div>
-      <div class="sg" style="--c:var(--orange)"><h3><span>05</span>Cloud & data</h3><div class="chips"><span class="chip" style="--b:#f38020"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-cloudflareworkers"/></svg>Cloudflare Workers</span><span class="chip dot" style="--b:#f38020">D1</span><span class="chip" style="--b:#2088ff"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-githubactions"/></svg>GitHub Actions</span><span class="chip" style="--b:#f05032"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-git"/></svg>Git</span><span class="chip" style="--b:#47a248"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-mongodb"/></svg>MongoDB</span><span class="chip" style="--b:#ffca28"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-firebase"/></svg>Firebase</span><span class="chip" style="--b:#3fcf8e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-supabase"/></svg>Supabase</span></div></div>
-      <div class="sg" style="--c:var(--yellow)"><h3><span>06</span>Machine learning</h3><div class="chips"><span class="chip" style="--b:#ee4c2c"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-pytorch"/></svg>PyTorch</span><span class="chip" style="--b:#f7931e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-scikitlearn"/></svg>scikit-learn</span><span class="chip" style="--b:#ffd21e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-huggingface"/></svg>Hugging Face</span><span class="chip dot" style="--b:var(--yellow)">LoRA</span></div></div>
-    </div>
   </section>
 
   <section class="block" id="about" data-sec="About" style="--c:var(--violet)">
@@ -239,20 +245,81 @@
     <p class="txt">Java, Python and C++ settle the structure. JavaScript and TypeScript take over once the work lives in a browser.</p>
   </section>
 
-  <section class="block" id="github" data-sec="GitHub" style="--c:var(--green)">
-    <h2 class="bh"><svg class="stk" style="--r:6deg" aria-hidden="true"><use href="#s-sprout"/></svg>GitHub <span class="hint mono">last 12 months</span></h2>
-    <p class="note r" style="top:70px"><svg class="arr" aria-hidden="true"><use href="#arrow-l"/></svg>each dot is a day. the warm ones were busy</p>
-    <div class="cal" id="cal"><span class="mono dim">Loading activity…</span></div>
+  <section class="block" id="stack" data-sec="Stack" style="--c:var(--orange)">
+    <span class="peek pk-claude" aria-hidden="true"><span class="cl-say">hi, I’m Claude. I helped build this.</span><svg viewBox="0 0 64 58">
+      <ellipse class="cl-shadow" cx="32" cy="50.5" rx="19" ry="2.4"/>
+      <g class="cl-legs"><path d="M19 40v8M26 40v8M38 40v8M45 40v8"/></g>
+      <g class="cl-b">
+        <path class="cl-arm cl-arm-l" d="M13 25.5H6.5a1.5 1.5 0 0 0-1.5 1.5v4a1.5 1.5 0 0 0 1.5 1.5H13"/>
+        <g class="cl-wave"><path class="cl-arm" d="M51 25.5h6.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5H51"/></g>
+        <path class="cl-body" d="M15.5 12.5c5.5-.6 27-.8 33 0 2 .3 3 1.6 3.1 3.6.4 6.4.4 14.6 0 21-.1 2-1.2 3.3-3.2 3.5-6 .6-27.2.6-33 0-2-.2-3.2-1.5-3.3-3.5-.4-6.4-.4-14.6 0-21 .1-2 1.4-3.4 3.4-3.6z"/>
+        <path class="cl-hi" d="M17 16.5c4-.4 9-.5 13-.4"/>
+        <g class="cl-eyes"><rect class="cl-eye" x="23.6" y="22" width="3.4" height="7.2" rx="1.2"/><rect class="cl-eye" x="37" y="22" width="3.4" height="7.2" rx="1.2"/></g>
+        <path class="cl-cheek" d="M19.5 32.5h3M41.5 32.5h3"/>
+      </g>
+    </svg></span>
+    <h2 class="bh"><svg class="stk" style="--r:4deg" aria-hidden="true"><use href="#s-blocks"/></svg>Stack</h2>
+    <p class="note l" style="top:210px;--t:4deg"><svg class="arr" aria-hidden="true"><use href="#arr-hook"/></svg><span class="nt">networking + security is what the degree is about</span></p>
+    <div class="stack">
+      <div class="sg" style="--c:var(--blue)"><h3><span>01</span>Languages</h3><div class="chips"><span class="chip" style="--b:#ed8b00"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-openjdk"/></svg>Java</span><span class="chip" style="--b:#4b8bbe"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-python"/></svg>Python</span><span class="chip" style="--b:#a8b9cc"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-c"/></svg>C</span><span class="chip" style="--b:#3c8fd6"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-cplusplus"/></svg>C++</span><span class="chip" style="--b:#dea584"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-rust"/></svg>Rust</span><span class="chip" style="--b:#3178c6"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-typescript"/></svg>TypeScript</span><span class="chip" style="--b:#f7df1e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-javascript"/></svg>JavaScript</span><span class="chip" style="--b:#40c4ff"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-dart"/></svg>Dart</span><span class="chip dot" style="--b:#e48e00">SQL</span><span class="chip" style="--b:#5586a4"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-opengl"/></svg>GLSL</span></div></div>
+      <div class="sg" style="--c:var(--violet)"><h3><span>02</span>Web & 3D</h3><div class="chips"><span class="chip" style="--b:#61dafb"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-react"/></svg>React</span><span class="chip" style="--b:#5fa04e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-nodedotjs"/></svg>Node.js</span><span class="chip" style="--b:#9499ff"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-vite"/></svg>Vite</span><span class="chip" style="--b:#06b6d4"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-tailwindcss"/></svg>Tailwind CSS</span><span class="chip" style="--b:var(--ink)"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-threedotjs"/></svg>Three.js</span><span class="chip" style="--b:#e34f26"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-html5"/></svg>HTML</span><span class="chip" style="--b:#2965f1"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-css3"/></svg>CSS</span></div></div>
+      <div class="sg" style="--c:var(--green)"><h3><span>03</span>Networking</h3><div class="chips"><span class="chip" style="--b:#1679a7"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-wireshark"/></svg>Wireshark</span><span class="chip" style="--b:#1ba0d7"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-cisco"/></svg>Cisco Packet Tracer</span><span class="chip dot" style="--b:var(--green)">TCP/IP</span><span class="chip dot" style="--b:var(--green)">DNS</span><span class="chip dot" style="--b:var(--green)">HTTP</span><span class="chip dot" style="--b:var(--green)">OSI model</span></div></div>
+      <div class="sg" style="--c:var(--pink)"><h3><span>04</span>Security & systems</h3><div class="chips"><span class="chip" style="--b:#fcc624"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-linux"/></svg>Linux</span><span class="chip" style="--b:#4eaa25"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-gnubash"/></svg>Bash</span><span class="chip dot" style="--b:var(--pink)">Cryptography</span><span class="chip dot" style="--b:var(--pink)">Network security</span><span class="chip dot" style="--b:var(--pink)">Web security</span></div></div>
+      <div class="sg" style="--c:var(--orange)"><h3><span>05</span>Cloud & data</h3><div class="chips"><span class="chip" style="--b:#f38020"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-cloudflareworkers"/></svg>Cloudflare Workers</span><span class="chip dot" style="--b:#f38020">D1</span><span class="chip" style="--b:#2088ff"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-githubactions"/></svg>GitHub Actions</span><span class="chip" style="--b:#f05032"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-git"/></svg>Git</span><span class="chip" style="--b:#47a248"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-mongodb"/></svg>MongoDB</span><span class="chip" style="--b:#ffca28"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-firebase"/></svg>Firebase</span><span class="chip" style="--b:#3fcf8e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-supabase"/></svg>Supabase</span></div></div>
+      <div class="sg" style="--c:var(--yellow)"><h3><span>06</span>Machine learning</h3><div class="chips"><span class="chip" style="--b:#ee4c2c"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-pytorch"/></svg>PyTorch</span><span class="chip" style="--b:#f7931e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-scikitlearn"/></svg>scikit-learn</span><span class="chip" style="--b:#ffd21e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-huggingface"/></svg>Hugging Face</span><span class="chip dot" style="--b:var(--yellow)">LoRA</span></div></div>
+      <div class="sg" style="--c:var(--spark)"><h3><span>07</span>Workflow & AI</h3><div class="chips"><span class="chip" style="--b:#d97757"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-claude"/></svg>Claude</span><span class="chip" style="--b:#e8e8e8"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-cursor"/></svg>Cursor</span><span class="chip dot" style="--b:#e8e8e8">Grok</span><span class="chip dot" style="--b:#4f8df7">Antigravity</span></div></div>
+    </div>
+  </section>
+
+  <section class="block" id="tapes-sec" data-sec="On repeat" style="--c:var(--orange)">
+    <span class="peek pk-tom" aria-hidden="true"><svg viewBox="0 0 64 58">
+      <path class="ink-leg" d="M26 46v9M38 46v9"/>
+      <g class="pk-b"><path class="tm-body" d="M32 14c-14 0-24 9-24 20s10 14 24 14 24-3 24-14-10-20-24-20z"/>
+      <path class="tm-cal" d="M32 15l-8-2 5-3-3-5 6 3 1-6 2 6 6-3-3 5 6 2-7 2z"/>
+      <path class="hp-band" d="M9 30C9 10 55 10 55 30"/><rect class="hp-cup" x="4" y="26" width="8" height="12" rx="3"/><rect class="hp-cup" x="52" y="26" width="8" height="12" rx="3"/>
+      <path class="pk-shut" d="M23 30c2 2 5 2 7 0M34 30c2 2 5 2 7 0"/>
+      <path class="pk-mouth" d="M29 37c2 2 4 2 6 0"/></g>
+      <path class="note-fly n1" d="M50 6v8M50 6l5-2v8"/><path class="note-fly n2" d="M12 4v7"/>
+    </svg></span>
+    <h2 class="bh"><svg class="stk" style="--r:-6deg" aria-hidden="true"><use href="#s-tape"/></svg>On repeat <span class="hint mono">pick a song</span></h2>
+    <p class="note r" style="top:120px;--t:-3deg"><svg class="arr" aria-hidden="true"><use href="#arr-loop"/></svg><span class="nt">what plays while I code</span></p>
+    <div class="tapes" id="tapes"></div>
+  </section>
+
+  <section class="block" id="arcade-sec" data-sec="Arcade" style="--c:var(--pink)">
+    <span class="peek pk-crit" aria-hidden="true"><svg viewBox="-.2 -.2 11.4 9.4"><circle cx="3.5" cy="0.5" r=".43"/><circle cx="4.5" cy="0.5" r=".43"/><circle cx="5.5" cy="0.5" r=".43"/><circle cx="6.5" cy="0.5" r=".43"/><circle cx="7.5" cy="0.5" r=".43"/><circle cx="2.5" cy="1.5" r=".43"/><circle cx="3.5" cy="1.5" r=".43"/><circle cx="4.5" cy="1.5" r=".43"/><circle cx="5.5" cy="1.5" r=".43"/><circle cx="6.5" cy="1.5" r=".43"/><circle cx="7.5" cy="1.5" r=".43"/><circle cx="8.5" cy="1.5" r=".43"/><circle cx="1.5" cy="2.5" r=".43"/><circle cx="2.5" cy="2.5" r=".43"/><circle cx="3.5" cy="2.5" r=".43"/><circle cx="4.5" cy="2.5" r=".43"/><circle cx="5.5" cy="2.5" r=".43"/><circle cx="6.5" cy="2.5" r=".43"/><circle cx="7.5" cy="2.5" r=".43"/><circle cx="8.5" cy="2.5" r=".43"/><circle cx="9.5" cy="2.5" r=".43"/><circle cx="1.5" cy="3.5" r=".43"/><circle cx="2.5" cy="3.5" r=".43"/><circle cx="4.5" cy="3.5" r=".43"/><circle cx="5.5" cy="3.5" r=".43"/><circle cx="6.5" cy="3.5" r=".43"/><circle cx="8.5" cy="3.5" r=".43"/><circle cx="9.5" cy="3.5" r=".43"/><circle cx="0.5" cy="4.5" r=".43"/><circle cx="1.5" cy="4.5" r=".43"/><circle cx="2.5" cy="4.5" r=".43"/><circle cx="4.5" cy="4.5" r=".43"/><circle cx="5.5" cy="4.5" r=".43"/><circle cx="6.5" cy="4.5" r=".43"/><circle cx="8.5" cy="4.5" r=".43"/><circle cx="9.5" cy="4.5" r=".43"/><circle cx="10.5" cy="4.5" r=".43"/><circle cx="0.5" cy="5.5" r=".43"/><circle cx="1.5" cy="5.5" r=".43"/><circle cx="2.5" cy="5.5" r=".43"/><circle cx="3.5" cy="5.5" r=".43"/><circle cx="4.5" cy="5.5" r=".43"/><circle cx="5.5" cy="5.5" r=".43"/><circle cx="6.5" cy="5.5" r=".43"/><circle cx="7.5" cy="5.5" r=".43"/><circle cx="8.5" cy="5.5" r=".43"/><circle cx="9.5" cy="5.5" r=".43"/><circle cx="10.5" cy="5.5" r=".43"/><circle cx="0.5" cy="6.5" r=".43"/><circle cx="1.5" cy="6.5" r=".43"/><circle cx="2.5" cy="6.5" r=".43"/><circle cx="3.5" cy="6.5" r=".43"/><circle cx="4.5" cy="6.5" r=".43"/><circle cx="5.5" cy="6.5" r=".43"/><circle cx="6.5" cy="6.5" r=".43"/><circle cx="7.5" cy="6.5" r=".43"/><circle cx="8.5" cy="6.5" r=".43"/><circle cx="9.5" cy="6.5" r=".43"/><circle cx="10.5" cy="6.5" r=".43"/><circle cx="0.5" cy="7.5" r=".43"/><circle cx="2.5" cy="7.5" r=".43"/><circle cx="4.5" cy="7.5" r=".43"/><circle cx="6.5" cy="7.5" r=".43"/><circle cx="8.5" cy="7.5" r=".43"/><circle cx="10.5" cy="7.5" r=".43"/><circle cx="1.5" cy="8.5" r=".43"/><circle cx="3.5" cy="8.5" r=".43"/><circle cx="5.5" cy="8.5" r=".43"/><circle cx="7.5" cy="8.5" r=".43"/><circle cx="9.5" cy="8.5" r=".43"/></svg></span>
+    <p class="note r" style="top:60px;--t:-3deg"><svg class="arr" aria-hidden="true"><use href="#arr-swoop"/></svg><span class="nt">play a game</span></p>
+    <h2 class="bh"><svg class="stk" style="--r:5deg" aria-hidden="true"><use href="#s-blocks"/></svg>Arcade <span class="hint mono">pick a cartridge</span></h2>
+    <div class="arcade" id="arcade"></div>
   </section>
 
   <section class="block" id="insights" data-sec="Insights" style="--c:var(--blue)">
-    <h2 class="bh"><svg class="stk" style="--r:-5deg" aria-hidden="true"><use href="#s-chart"/></svg>Insights <span class="hint mono">visitors · last 30 days</span></h2>
-    <div class="traffic" id="traffic"><p class="mono dim pad">Loading…</p></div>
-    <div class="repos" id="repos-wrap">
-      <h3 class="sub">Repos <span class="mono dim rp-sum" id="rp-sum"></span></h3>
-      <div id="repos"><p class="mono dim">Loading…</p></div>
+    <h2 class="bh"><svg class="stk" style="--r:-5deg" aria-hidden="true"><use href="#s-chart"/></svg>Insights <span class="hint mono">last 30 days</span></h2>
+    <p class="note r" style="top:110px;--t:-2deg"><svg class="arr" aria-hidden="true"><use href="#arr-swoop"/></svg><span class="nt">visits and page views, compared with the 30 days before</span></p>
+    <div class="traffic" id="traffic"><p class="mono dim">Loading…</p></div>
+    <div class="traffic ins-gh" id="github">
+      <h3 class="sub">GitHub <a href="https://github.com/Kv-404" target="_blank" rel="noopener">github.com/Kv-404 ↗</a></h3>
+      <div class="cal" id="cal"><span class="mono dim">Loading activity…</span></div>
     </div>
     <p class="txt fine-print">Visitor numbers come from Cloudflare Web Analytics: no cookies, no IP addresses, only daily totals. GitHub numbers are public. Both refresh about once an hour.</p>
+  </section>
+
+  <section class="block" id="support" data-sec="Support" style="--c:var(--pink)">
+    <h2 class="bh"><svg class="stk" style="--r:-5deg" aria-hidden="true"><use href="#s-cup"/></svg>Support</h2>
+    <p class="note r" style="top:84px;--t:2deg"><svg class="arr" aria-hidden="true"><use href="#arr-zig"/></svg><span class="nt">coffee keeps the side projects alive</span></p>
+    <p class="txt">Everything here is free and open source. If Foyer or Aayam saved you some time, you can help keep them going.</p>
+    <div class="give">
+      <a class="gbtn spon" href="https://github.com/sponsors/Kv-404" target="_blank" rel="noopener" data-sfx="click">
+        <span class="gic"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-githubsponsors"/></svg></span>
+        <span class="gtx"><b>Sponsor on GitHub</b><small>monthly or one-time, through GitHub</small></span>
+        <span class="gcta mono">github.com/sponsors/Kv-404 <i aria-hidden="true">↗</i></span>
+      </a>
+      <a class="gbtn bmc" href="https://buymeacoffee.com/404kv" target="_blank" rel="noopener" data-sfx="click">
+        <span class="gic"><svg class="steam" viewBox="0 0 24 14" aria-hidden="true"><path d="M6 13c-2-3 2-5 0-8s2-4 1-5"/><path d="M12 13c-2-3 2-5 0-8s2-4 1-5"/><path d="M18 13c-2-3 2-5 0-8s2-4 1-5"/></svg><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-buymeacoffee"/></svg></span>
+        <span class="gtx"><b>Buy me a coffee</b><small>a one-off thank you, any amount</small></span>
+        <span class="gcta mono">buymeacoffee.com/404kv <i aria-hidden="true">↗</i></span>
+      </a>
+    </div>
   </section>
 
   <footer class="foot">
@@ -260,6 +327,13 @@
     <div class="scene">
       <canvas id="sea" role="img" aria-label="The Bandra–Worli Sea Link at night, drawn in dots"></canvas>
       <p class="note in"><svg class="stk sm" style="--r:-10deg" aria-hidden="true"><use href="#s-moon"/></svg>Bandra–Worli Sea Link at night, in dots</p>
+    </div>
+    <div class="fmeta">
+      <blockquote class="fq"><p>“Simplicity is prerequisite for reliability.”</p><cite class="mono">Edsger W. Dijkstra</cite></blockquote>
+      <div class="frow">
+        <p class="hi" title="Visits in the last 60 days, from Cloudflare Web Analytics">Say hi to <b class="roll" id="hi-n" aria-live="polite">…</b> people<small>who stopped by in the last 60 days</small></p>
+        <p class="now" id="now"><span class="mono lbl"><i class="pulse" aria-hidden="true"></i>what I’m doing now</span><span class="nw" id="now-t">checking GitHub…</span></p>
+      </div>
     </div>
     <div class="fline">
       <span class="mono dim">© 2026 KV · Mumbai · <a href="#insights">insights</a></span>
@@ -289,7 +363,11 @@
 
 <script src="/common.js" defer></script>
 <script src="/github.js" defer></script>
+<script src="/nerd.js" defer></script>
 <script src="/app.js" defer></script>
+<script src="/tapes-data.js" defer></script>
+<script src="/cd.js" defer></script>
+<script src="/arcade.js" defer></script>
 <script src="/insights.js" defer></script>
 </body>
 </html>

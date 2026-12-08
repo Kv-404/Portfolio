@@ -1,0 +1,146 @@
+/* KV — CD player ("On repeat"). Hand-inked like the 404 tomato: flat fills, dark ink lines, pen wobble from #penf.
+   --tc is the current song's colour (from the cover); it tints the red panels a little. */
+.cd { --tc: #d4432c; --cd-ink: #2a120c; --cd-red: color-mix(in srgb, #cf3f2a 76%, var(--tc));
+  display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 26px; align-items: center; padding: 0 20px; }
+.cd-main { min-width: 0; }
+
+/* device */
+.cd-dev { position: relative; width: 100%; aspect-ratio: 1; container-type: inline-size; transform: rotate(-1deg);
+  border-radius: 5.6%; box-shadow: 0 22px 34px -18px rgba(0,0,0,.85); }
+.cd-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cd-plate { fill: #b3b7bd; stroke: var(--cd-ink); stroke-width: 2.6; }
+.cd-bevel { fill: none; stroke: rgba(42,18,12,.22); stroke-width: 1.4; }
+.cd-brush { fill: none; stroke: rgba(255,255,255,.4); stroke-width: 1.4; stroke-linecap: round; }
+.cd-screw circle { fill: #d9dbdf; stroke: var(--cd-ink); stroke-width: 1.6; }
+.cd-screw path { stroke: var(--cd-ink); stroke-width: 1.6; stroke-linecap: round; }
+.cd-red { fill: var(--cd-red); stroke: var(--cd-ink); stroke-width: 2.2; transition: fill .5s; }
+.cd-lbl { font: 600 8px "Geist Mono", monospace; letter-spacing: .14em; fill: #fff3df; }
+.cd-lbl-line { stroke: rgba(255,243,223,.45); stroke-width: 1; stroke-dasharray: 2 3; }
+.cd-tiny { font: 500 6.5px "Geist Mono", monospace; letter-spacing: .08em; fill: #fff3df; }
+.cd-tiny-l { fill: #8a8f99; }
+.cd-tiny-d { fill: rgba(42,18,12,.7); }
+.cd-bezel { fill: #1d1f1e; stroke: var(--cd-ink); stroke-width: 2; }
+.cd-grille { fill: rgba(0,0,0,.14); stroke: var(--cd-ink); stroke-width: 1.8; }
+.cd-holes circle { fill: var(--cd-ink); opacity: .85; }
+.cd-pin { fill: #d9dbdf; stroke: var(--cd-ink); stroke-width: 1.3; }
+.cd-glass-sm { fill: #17191e; stroke: var(--cd-ink); stroke-width: 2.2; }
+.cd-socket { fill: #8e939a; stroke: var(--cd-ink); stroke-width: 2; }
+.cd-win-back { fill: #111216; }
+
+/* disc */
+.cd-disc { fill: color-mix(in srgb, var(--tc) 45%, #d2d5da); stroke: var(--cd-ink); stroke-width: 2; }
+.cd-groove { fill: none; stroke: rgba(255,255,255,.2); stroke-width: .8; }
+.cd-hub { fill: rgba(222,227,234,.55); stroke: var(--cd-ink); stroke-width: 1.4; }
+.cd-hub-in { fill: none; stroke: rgba(42,18,12,.35); stroke-width: 1.2; }
+.cd-hole { fill: #111216; stroke: var(--cd-ink); stroke-width: 1.6; }
+.cd-mark { stroke: rgba(255,255,255,.7); stroke-width: 2.4; stroke-linecap: round; }
+.cd-glare { fill: rgba(255,255,255,.12); }
+.cd-glare-2 { fill: rgba(255,255,255,.07); }
+.cd-slot { transform-box: view-box; transform-origin: 180px 330px; }
+.cd-spin { transform-box: view-box; transform-origin: 180px 330px; animation: cd-spin 2.8s linear infinite paused; }
+.cd.playing .cd-spin { animation-play-state: running; }
+@keyframes cd-spin { to { transform: rotate(360deg); } }
+
+/* glass */
+.cd-streak { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 12; stroke-linecap: round; }
+.cd-streak-2 { stroke: rgba(255,255,255,.14); stroke-width: 3.5; }
+.cd-rim { fill: none; stroke: var(--cd-ink); stroke-width: 2.8; stroke-linejoin: round; }
+.cd-rim-hi { fill: none; stroke: rgba(255,255,255,.3); stroke-width: 1.6; stroke-linecap: round; }
+
+/* live parts */
+.cd-ring-bg { fill: none; stroke: rgba(42,18,12,.25); stroke-width: 3.4; }
+.cd-ring { fill: none; stroke: var(--cd-red); stroke-width: 3.4; stroke-linecap: round; transition: stroke .5s; }
+.cd-led { stroke: var(--cd-ink); stroke-width: 1.6; }
+.cd-led.g { fill: #1f4a2c; transition: fill .2s; }
+.cd-led.r { fill: #ff4a3a; }
+.cd-led-hi { fill: rgba(255,255,255,.75); }
+.cd-glow { opacity: 0; transition: opacity .3s; }
+.cd-glow.g { fill: rgba(73,242,127,.45); }
+.cd-glow.r { fill: rgba(255,74,58,.32); opacity: 1; }
+.cd.playing .cd-led.g { fill: #49f27f; }
+.cd.playing .cd-glow.g { opacity: 1; animation: cd-blink 1.2s ease-in-out infinite; }
+@keyframes cd-blink { 50% { opacity: .35; } }
+.cd-count { font: 500 34px "Geist Mono", monospace; fill: var(--spark); }
+.cd-of { font: 700 17px Caveat, cursive; fill: var(--hand); }
+
+/* LCD (HTML on top of the bezel so the text can scroll and be read out) */
+.cd-lcd { position: absolute; left: 10.556%; top: 17.222%; width: 34.444%; height: 13.333%; padding: 0 2.2cqw; border-radius: .9cqw;
+  display: flex; flex-direction: column; justify-content: center; gap: .5cqw; overflow: hidden;
+  background: repeating-linear-gradient(180deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px), #07130b;
+  color: #62ff98; font: 500 3.3cqw/1.2 "Geist Mono", monospace; letter-spacing: .02em; text-transform: uppercase; text-shadow: 0 0 .7cqw rgba(98,255,152,.65); }
+.cd-mq { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cd-mq.run { text-overflow: clip; }
+.cd-mq.run .cd-mq-in { display: inline-block; animation: cd-mq var(--t, 6s) linear infinite alternate; }
+@keyframes cd-mq { 0%, 18% { transform: none; } 82%, 100% { transform: translateX(var(--d, 0)); } }
+.cd-st { display: flex; justify-content: space-between; gap: 1.5cqw; white-space: nowrap; opacity: .82; font-size: 2.8cqw; }
+
+/* buttons on the device */
+.cd-brass, .cd-key { position: absolute; display: block; -webkit-tap-highlight-color: transparent; }
+.cd-brass { left: 66.389%; top: 35.278%; width: 12.778%; aspect-ratio: 1; border-radius: 50%; }
+.cd-brass svg, .cd-key svg { display: block; width: 100%; height: 100%; overflow: visible; filter: url(#penf); }
+.br-rim { fill: #b07f2c; stroke: var(--cd-ink); stroke-width: 2.2; }
+.br-top { fill: #e3b552; stroke: #7d5618; stroke-width: 1.2; transition: transform .12s; transform-origin: 24px 23px; }
+.br-hi { fill: none; stroke: #fbe3a0; stroke-width: 2.2; stroke-linecap: round; }
+.br-pl, .br-pa { fill: var(--cd-ink); }
+.br-pa, .cd-brass.on .br-pl { display: none; }
+.cd-brass.on .br-pa { display: inline; }
+.cd-brass:hover .br-top { fill: #eec262; }
+.cd-brass:active .br-top { transform: scale(.92); }
+.cd-key { width: 8.333%; height: 6.667%; top: 38.333%; }
+.cd-key::before { content: ""; position: absolute; inset: -9px -5px; } /* bigger tap area on phones */
+.cd-prev { left: 54.722%; }
+.cd-next { left: 82.5%; }
+.k-side { fill: #7b8088; stroke: var(--cd-ink); stroke-width: 1.8; }
+.k-top { fill: #e6e7ea; stroke: var(--cd-ink); stroke-width: 1.8; }
+.k-bar { stroke: var(--cd-ink); stroke-width: 2.2; stroke-linecap: round; }
+.k-tri { fill: var(--cd-ink); }
+.k-face { transition: transform .1s; }
+.cd-key:hover .k-top { fill: #f4f4f6; }
+.cd-key:active .k-face { transform: translateY(2px); }
+.cd-brass:disabled { opacity: .5; cursor: not-allowed; }
+.cd-brass:focus-visible, .cd-key:focus-visible { outline: 1.5px dashed var(--spark); outline-offset: 3px; border-radius: 50%; }
+.cd-key:focus-visible { border-radius: 6px; }
+
+/* under the device */
+.cd-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 16px 0 0; font-size: 12px; }
+.cd-links a { color: var(--mute); transition: color .2s; }
+.cd-links a:hover { color: color-mix(in srgb, var(--tc) 60%, #fff); }
+.cd-links a[hidden] { display: none; }
+
+/* song list: slim rows with a tiny jewel case each */
+/* seven songs show; the rest scroll (a soft fade at the bottom says there is more) */
+.cd-list { list-style: none; margin: 0; padding: 4px 6px 4px 0; max-height: calc(7 * 54px + 8px); overflow-y: auto; overscroll-behavior: contain;
+  mask-image: linear-gradient(#000 calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+.cd-row { position: relative; width: 100%; display: flex; align-items: center; gap: 14px; padding: 7px 10px 7px 8px; border-radius: 10px; text-align: left; transition: background .2s; }
+.cd-row:hover { background: var(--hover); }
+.cd-row[aria-current="true"] { background: color-mix(in srgb, var(--tc) 13%, transparent); }
+.cd-case { position: relative; flex: none; width: 44px; height: 40px; display: flex; transform: rotate(-2deg); transition: transform .3s var(--ease); }
+li:nth-child(even) .cd-case { transform: rotate(1.5deg); }
+.cd-hinge { flex: none; width: 6px; border: 1.6px solid var(--cd-ink); border-right: 0; border-radius: 3px 0 0 3px;
+  background: repeating-linear-gradient(180deg, #c9ccd2 0 3px, #9ea3ab 3px 4px); }
+.cd-case img, .cd-blank { position: relative; flex: 1; min-width: 0; height: 100%; object-fit: cover; border: 1.6px solid var(--cd-ink); border-radius: 0 3px 3px 0; background: var(--tc); }
+.cd-case::after { content: ""; position: absolute; inset: 0 0 0 6px; border-radius: 0 3px 3px 0; pointer-events: none;
+  background: linear-gradient(125deg, rgba(255,255,255,.35), transparent 40%); }
+/* a disc peeks out of the case for the song that is loaded */
+.cd-peek { position: absolute; z-index: -1; right: 0; top: 4px; width: 32px; height: 32px; border-radius: 50%; border: 1.4px solid var(--cd-ink);
+  background: radial-gradient(circle, #111216 0 2.5px, rgba(222,227,234,.9) 3px 7px, var(--tc) 7.5px); transition: transform .35s var(--ease); }
+.cd-row { isolation: isolate; }
+.cd-row[aria-current="true"] .cd-peek { transform: translateX(14px); }
+.cd-row[aria-current="true"] .cd-case { transform: rotate(0); }
+.cd-row[aria-current="true"] .cd-rt { margin-left: 12px; }
+.cd-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; transition: margin .35s var(--ease); }
+.cd-rt b { font-weight: 500; font-size: 14px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd-rt .mono { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd-row:hover .cd-rt b, .cd-row[aria-current="true"] .cd-rt b { color: var(--ink); }
+.cd-no { flex: none; font-size: 11px; color: var(--dim); }
+.cd-row[aria-current="true"] .cd-no { color: var(--spark); }
+
+@media (max-width: 620px) {
+  .cd { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 0 16px; }
+  .cd-main { width: min(340px, 100%); margin: 0 auto; }
+  .cd-list { padding-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cd-spin, .cd.playing .cd-spin, .cd.playing .cd-glow.g, .cd-mq.run .cd-mq-in { animation: none; }
+  .cd-slot, .cd-slot.out, .cd-peek, .cd-rt { transition: none; }
+}

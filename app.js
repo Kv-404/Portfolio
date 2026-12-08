@@ -1,7 +1,7 @@
 /* KV — home page script. Needs common.js first. No libraries. */
 (() => {
 'use strict';
-const { $, $$, reduced, canHover, SFX, copy, toggleSound } = window.KV;
+const { $, $$, reduced, canHover, SFX, copy, toggleSound, store } = window.KV;
 
 /* ───────────── projects ───────────── */
 const I = (name, label, color) => ({ name, label, color });
@@ -25,7 +25,7 @@ const PROJECTS = [
       ]],
     ],
     built: [I(null, 'DPDP Act consent', 'var(--blue)'), I(null, 'EPFO records', 'var(--blue)'), I(null, 'SHA-256 seals', 'var(--blue)')],
-    links: [['Open the launch deck', 'https://claude.ai/artifact/72wCM3Hd6eZhr4PDSzEiDQ', true]],
+    links: [['Open the pitch deck', '/aayam-id/deck', false]],
   },
   {
     slug: 'foyer', color: 'green', sticker: 's-door', name: 'Foyer', group: 'main', tag: 'Live',
@@ -89,7 +89,7 @@ function renderRows() {
   for (const [id, g] of [['rows-main', 'main'], ['rows-exp', 'exp']]) {
     $('#' + id).innerHTML = PROJECTS.filter(p => p.group === g).map(p =>
       `<li><a class="row" href="/${p.slug}" data-open="${p.slug}" data-note="${[4, 5, 6, 8][n++]}" style="--a:var(--${p.color})">
-        <span class="nm"><i aria-hidden="true"></i>${p.name}</span><span class="ds">${p.ds}</span>
+        <span class="nm"><svg class="stk rw" style="--r:${PROJECTS.indexOf(p) % 2 ? 6 : -6}deg" aria-hidden="true"><use href="#${p.sticker}"/></svg>${p.name}</span><span class="ds">${p.ds}</span>
         <span class="tg">${p.tag}</span><span class="ar" aria-hidden="true">→</span></a></li>`).join('');
   }
 }
@@ -530,7 +530,7 @@ const Card = (() => {
     if (p.visual === 'idcard') return `
       <div class="c-media"><figure class="photo idphoto" style="--tilt:-1.5deg"><span class="tape l"></span><span class="tape r"></span>
         <div class="idc" id="idc" role="img" aria-label="Drawing of an Aayam ID card">
-          <div class="lg"><img src="/img/aayam.svg" alt=""><b>ID</b></div>
+          <div class="lg"><span class="wm">AAYAM</span><b>ID</b></div>
           <div class="vf"><i></i>VERIFIED</div>
           <div class="nm"><b>Devpratap Singh</b><span>3 employers confirmed</span></div>
           <div class="se"><small>SERIAL</small><b>AYM-7Q2X-4180</b></div>
@@ -550,6 +550,35 @@ const Card = (() => {
       ? `<span class="chip" style="--b:${b.color}"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-${b.name}"/></svg>${b.label}</span>`
       : `<span class="chip dot" style="--b:${b.color}">${b.label}</span>`;
   }
+  // ── for nerds ──
+  const escH = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function hl(src, py) {
+    const re = py
+      ? /(#[^\n]*)|("""[\s\S]*?"""|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(def|return|if|for|in|not|and|or|None|True|False|import|from|any|len|set)\b|\b(\d+(?:\.\d+)?)\b/g
+      : /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(\/(?![\/*])(?:\[(?:[^\]\\\n]|\\.)*\]|[^\/\\\n\[]|\\.)+\/[gimsuy]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`[^`]*`)|\b(function|const|let|return|if|async|await|new|null|true|false|export|string|some)\b|\b(\d+(?:\.\d+)?)\b/g;
+    let out = '', last = 0, m;
+    while ((m = re.exec(src))) {
+      out += escH(src.slice(last, m.index));
+      const cls = m[1] ? 'cm' : m[2] ? 'st' : m[3] ? 'kw' : 'nu';
+      out += `<span class="${cls}">${escH(m[0])}</span>`;
+      last = re.lastIndex;
+    }
+    return out + escH(src.slice(last));
+  }
+  function nerd(p) {
+    const n = (window.KV_NERD || {})[p.slug];
+    if (!n) return '<p class="c-lead">Nothing nerdy written up for this one yet.</p>';
+    return `
+      <section class="c-sec"><h3>Under the hood</h3><div class="diagram"><pre class="mono">${escH(n.diagram)}</pre></div></section>
+      <section class="c-sec"><h3>How it works</h3><dl class="c-dl">${n.how.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section>
+      ${n.tree ? `<section class="c-sec"><h3>Files</h3><pre class="tree mono">${escH(n.tree).replace(/(\S+\/)(?=\s|$)/g, '<b>$1</b>').replace(/(├──|└──|│)/g, '<i>$1</i>')}</pre></section>` : ''}
+      <section class="c-sec"><h3>One piece of code</h3>
+        <figure class="code"><figcaption><span class="mono">${n.code.file}</span><em>${n.code.note}</em>
+          <button type="button" class="ibtn cp" data-copycode aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10"/></svg></button></figcaption>
+          <pre class="mono"><code>${hl(n.code.src, /\.py$/.test(n.code.file))}</code></pre></figure></section>
+`;
+  }
+  let mode = store.get('mode') === 'nerd' ? 'nerd' : 'hr';
   function html(p) {
     const i = PROJECTS.indexOf(p);
     const prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length], next = PROJECTS[(i + 1) % PROJECTS.length];
@@ -566,6 +595,12 @@ const Card = (() => {
           <p class="c-meta"><span class="tg">${p.tag}</span><span class="mono">${p.year} · ${p.role}</span></p>
         </div>
       </div>
+      <div class="mode-sw" role="radiogroup" aria-label="Who is reading">
+        <button type="button" role="radio" data-mode="hr" aria-checked="${mode === 'hr'}">for humans</button>
+        <button type="button" role="radio" data-mode="nerd" aria-checked="${mode === 'nerd'}">for nerds <kbd aria-hidden="true">N</kbd></button>
+        <i aria-hidden="true"></i>
+      </div>
+      <div class="c-hr"${mode === 'nerd' ? ' hidden' : ''}>
       <p class="c-one">${p.one}</p>
       <p class="c-lead">${p.lead}</p>
       ${media(p)}
@@ -574,6 +609,8 @@ const Card = (() => {
       ${p.flow ? `<section class="c-sec"><h3>How it works</h3><ol class="flow">${p.flow.map((s, k) => `<li style="--d:${k * 70}ms"><span>${s}</span>${k < p.flow.length - 1 ? arrow : ''}</li>`).join('')}</ol></section>` : ''}
       ${p.sections.map(([h, rows]) => `<section class="c-sec"><h3>${h}</h3><dl class="c-dl">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section>`).join('')}
       ${p.built ? `<section class="c-sec"><h3>${p.visual === 'idcard' ? 'Built around' : 'Built with'}</h3><div class="chips">${p.built.map(chip).join('')}</div></section>` : ''}
+      </div>
+      <div class="c-nerd"${mode === 'nerd' ? '' : ' hidden'}>${nerd(p)}</div>
       <div class="c-links">${p.links.map(([t, u, pri]) => `<a class="btn${pri ? ' pri' : ''}" href="${u}" target="_blank" rel="noopener" data-sfx="click">${t} <span aria-hidden="true">↗</span></a>`).join('')}</div>
       <nav class="c-foot" aria-label="Other projects">
         <button type="button" data-go="${prev.slug}" style="--n:var(--${prev.color})"><small>← Previous</small><span><i></i>${prev.name}</span></button>
@@ -587,6 +624,7 @@ const Card = (() => {
     current = p;
     card.style.setProperty('--a', `var(--${p.color})`);
     card.innerHTML = html(p);
+    card.classList.toggle('is-nerd', mode === 'nerd');
     Wave.tint(p.color);
     card.scrollTop = 0;
     ov.hidden = false; ov.classList.remove('out');
@@ -618,6 +656,18 @@ const Card = (() => {
     lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
   }
   function wireCard(p) {
+    $$('[data-mode]', card).forEach(b => b.onclick = e => {
+      const m = b.dataset.mode; if (m === mode) return;
+      mode = m; store.set('mode', m);
+      $$('[data-mode]', card).forEach(x => x.setAttribute('aria-checked', String(x.dataset.mode === m)));
+      card.classList.toggle('is-nerd', m === 'nerd');
+      const hr = $('.c-hr', card), nd = $('.c-nerd', card), show = m === 'nerd' ? nd : hr;
+      hr.hidden = m === 'nerd'; nd.hidden = m !== 'nerd';
+      show.classList.remove('swapin'); void show.offsetWidth; show.classList.add('swapin');
+      SFX.play(m === 'nerd' ? 'on' : 'off', { x: e.clientX });
+    });
+    const cc = $('[data-copycode]', card);
+    if (cc) cc.onclick = () => { copy((window.KV_NERD[p.slug] || {}).code.src, 'Code copied'); cc.classList.add('done'); setTimeout(() => cc.classList.remove('done'), 1400); };
     const main = $('#c-main', card), cap = $('#c-cap', card);
     $$('[data-shot]', card).forEach(b => b.onclick = e => {
       const k = +b.dataset.shot, [src, c] = p.imgs[k];
@@ -648,11 +698,21 @@ const Card = (() => {
       open(PROJECTS[(i + d + PROJECTS.length) % PROJECTS.length].slug);
     }
     if (e.key === 'Tab') trap(e, card);
+    // N flips between "for humans" and "for nerds"
+    if ((e.key === 'n' || e.key === 'N') && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest('input, textarea')) {
+      const other = $(`[data-mode="${mode === 'nerd' ? 'hr' : 'nerd'}"]`, card);
+      if (other) { e.preventDefault(); other.click(); }
+    }
   });
   addEventListener('popstate', () => {
     const slug = location.pathname.replace(/^\/|\/$/g, '');
     if (bySlug[slug]) { pushed = false; open(slug, { push: false }); }
-    else if (current) close({ fromPop: true });
+    else {
+      if (current) close({ fromPop: true });
+      // Chrome shows the old tab text after a history step, and setting the same 'KV' again is ignored.
+      // So set a different value first, then 'KV', once the step has landed.
+      setTimeout(() => { document.title = 'KV\u200b'; setTimeout(() => { document.title = 'KV'; }, 40); }, 30);
+    }
   });
   return { open, close, get current() { return current; } };
 })();
@@ -720,16 +780,64 @@ const Menu = (() => {
   return { open, close, get isOpen() { return !km.hidden; } };
 })();
 
-/* ───────────── side ticks ───────────── */
+/* ───────────── side rail: one thin bar per section on the left edge ───────────── */
 function ticks() {
   const nav = $('#ticks'), secs = $$('[data-sec]');
-  nav.innerHTML = secs.map((s, i) => `<button type="button" data-t="${i}" aria-label="Go to ${s.dataset.sec}" style="--c:${s.style.getPropertyValue('--c') || 'var(--ink)'}"><i></i><span>${s.dataset.sec}</span></button>`).join('');
-  const btns = $$('button', nav);
+  nav.innerHTML = '<i class="rl" aria-hidden="true"></i>' + secs.map((s, i) =>
+    `<button type="button" class="tk" data-t="${i}" aria-label="Go to ${s.dataset.sec}"><i></i><span>${s.dataset.sec}</span></button>`).join('');
+  const btns = $$('.tk', nav);
   btns.forEach((b, i) => b.onclick = e => { SFX.play('note', { i: 7 - i, x: e.clientX }); secs[i].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); });
+  // the current bar is full length; the rest get shorter the further away they are
+  const set = i => btns.forEach((b, k) => {
+    const d = Math.abs(k - i);
+    b.style.setProperty('--s', d === 0 ? 1 : Math.max(0.5, 1 - d * 0.143 - 0.071).toFixed(3));
+    b.classList.toggle('on', d === 0);
+    if (d === 0) b.setAttribute('aria-current', 'location'); else b.removeAttribute('aria-current');
+  });
+  set(0);
   const io = new IntersectionObserver(es => {
-    es.forEach(e => { if (e.isIntersecting) { const i = secs.indexOf(e.target); btns.forEach((b, k) => b.classList.toggle('on', k === i)); } });
+    es.forEach(e => { if (e.isIntersecting) set(secs.indexOf(e.target)); });
   }, { rootMargin: '-35% 0px -60% 0px' });
   secs.forEach(s => io.observe(s));
+}
+
+/* ───────────── footer: say-hi counter + what I'm doing now ───────────── */
+function footer() {
+  const n = $('#hi-n'), now = $('#now-t');
+  if (!n || !now) return;
+  // rolling digits: each digit is a strip 0–9 that slides to its number
+  function roll(v) {
+    const txt = v.toLocaleString('en-IN');
+    n.setAttribute('aria-label', txt);
+    n.innerHTML = [...txt].map(c => /\d/.test(c)
+      ? `<span class="dg" aria-hidden="true"><span class="strip" data-d="${c}">${'0123456789'.split('').map(d => `<span>${d}</span>`).join('')}</span></span>`
+      : `<span class="sep" aria-hidden="true">${c}</span>`).join('');
+    const go = () => $$('.strip', n).forEach((el, i) => setTimeout(() => { el.style.transform = `translateY(-${el.dataset.d}0%)`; }, reduced ? 0 : i * 90));
+    if (reduced) return go();
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(go, 150); SFX.play('tick'); } }, { threshold: 0.6 });
+    io.observe(n);
+  }
+  fetch('/api/insights', { headers: { accept: 'application/json' } })
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      const v = d && d.configured ? (d.now.visits || 0) + (d.before.visits || 0) : 0;
+      if (v) roll(v); else { n.textContent = 'everyone'; n.classList.add('word'); $('.hi small').textContent = 'who made it this far'; }
+    })
+    .catch(() => { n.textContent = 'everyone'; n.classList.add('word'); });
+  // latest public push → "what I'm doing now"
+  const ago = t => {
+    const m = Math.round((Date.now() - new Date(t)) / 60000);
+    if (m < 60) return `${Math.max(1, m)} min ago`;
+    if (m < 1440) return `${Math.round(m / 60)} h ago`;
+    const d = Math.round(m / 1440);
+    return d === 1 ? 'yesterday' : `${d} days ago`;
+  };
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  window.KVGitHub.repos().then(list => {
+    const r = list.slice().sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at))[0];
+    if (!r) throw 0;
+    now.innerHTML = `Pushing to <a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.name)}</a>${r.description ? ` <span class="dim">· ${esc(r.description)}</span>` : ''} <span class="mono when">${ago(r.pushed_at)}</span>`;
+  }).catch(() => { now.innerHTML = 'Building small, calm tools. <a href="https://github.com/Kv-404" target="_blank" rel="noopener">GitHub ↗</a>'; });
 }
 
 function github() {
@@ -780,6 +888,7 @@ Sea.init();
 greet();
 ticks();
 github();
+footer();
 const start = location.pathname.replace(/^\/|\/$/g, '');
 if (bySlug[start]) { history.replaceState({ p: start }, '', '/' + start); Card.open(start, { push: false, sound: false }); }
 })();

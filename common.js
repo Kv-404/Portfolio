@@ -146,9 +146,25 @@ function toggleSound() {
   SFX.set(v);
   toast(v ? 'Sound on' : 'Sound off');
 }
-async function copy(text, label = 'Copied') {
-  try { await navigator.clipboard.writeText(text); SFX.play('copy'); toast(label); }
-  catch (e) { toast(text); }
+async function copy(text, label = 'Copied', el) {
+  try { await navigator.clipboard.writeText(text); SFX.play('copy'); }
+  catch (e) { toast(text); return; }
+  if (!el) { toast(label); return; }
+  // a rubber stamp lands on the thing you copied, with a little burst
+  const host = el.closest('li, .soc, figure') || el;
+  const sc = getComputedStyle(host).getPropertyValue('--b').trim() || 'var(--green)';
+  host.querySelectorAll('.stamp, .spark').forEach(n => n.remove());
+  const st = document.createElement('span');
+  st.className = 'stamp'; st.textContent = label;
+  st.style.setProperty('--sc', sc); st.style.setProperty('--rot', (Math.random() * 14 - 10).toFixed(1) + 'deg');
+  host.appendChild(st);
+  if (!reduced) for (let k = 0; k < 10; k++) {
+    const sp = document.createElement('i'), a = k / 10 * Math.PI * 2, r = 34 + Math.random() * 26;
+    sp.className = 'spark'; sp.style.setProperty('--sc', sc);
+    sp.style.setProperty('--dx', (Math.cos(a) * r * 1.6).toFixed(0) + 'px'); sp.style.setProperty('--dy', (Math.sin(a) * r * 0.7).toFixed(0) + 'px');
+    host.appendChild(sp); setTimeout(() => sp.remove(), 800);
+  }
+  setTimeout(() => st.remove(), 1600);
 }
 
 /* ───────────── mascots ─────────────
@@ -185,6 +201,70 @@ function mascots() {
 }
 
 /* ───────────── shared wiring ───────────── */
+/* ───────────── side gutters ─────────────
+   A dot grid either side of the page that fades out toward the edges.
+   Move the mouse there and the dots near it light up in the site's colours. */
+function gutter() {
+  if (matchMedia('(max-width: 760px)').matches) return;
+  const cv = document.createElement('canvas');
+  cv.className = 'gutter'; cv.setAttribute('aria-hidden', 'true');
+  document.body.prepend(cv);
+  const cx = cv.getContext('2d');
+  const GAP = 18, R = 170;
+  const LIT = [110, 168, 255];                                  // --blue
+  let W = 0, H = 0, colL = 0, colR = 0, dpr = 1;
+  const m = { x: -999, y: -999, tx: -999, ty: -999, glow: 0, on: false };
+  let raf = 0, t = 0;
+  function size() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const col = document.querySelector('.col'), r = col ? col.getBoundingClientRect() : { left: W / 2, right: W / 2 };
+    colL = r.left; colR = r.right;
+    draw();
+  }
+  function draw() {
+    cx.clearRect(0, 0, W, H);
+    const gw = Math.max(1, colL);
+    for (let y = GAP / 2; y < H; y += GAP) {
+      const vy = Math.min(1, y / 120, (H - y) / 120);
+      for (let x = GAP / 2; x < W; x += GAP) {
+        if (x > colL - 6 && x < colR + 6) continue;
+        const d = x < colL ? colL - x : x - colR;                 // distance from the page edge
+        let a = 0.11 * Math.max(0, 1 - d / (gw * 1.05)) * vy;      // fades out toward the window edge
+        let r = 1, col = null;
+        if (m.glow > 0.01) {
+          const dx = x - m.x, dy = y - m.y, dist = Math.hypot(dx, dy);
+          if (dist < R) {
+            const k = (1 - dist / R) ** 1.6 * m.glow;
+            col = LIT;
+            a = Math.max(a, Math.min(.42, k * .55)); r = 1 + k * .7;
+          }
+        }
+        if (a < 0.01) continue;
+        cx.fillStyle = col ? `rgba(${col[0]},${col[1]},${col[2]},${a.toFixed(3)})` : `rgba(255,255,255,${a.toFixed(3)})`;
+        cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill();
+      }
+    }
+  }
+  function loop(now) {
+    t = now / 1000;
+    m.x += (m.tx - m.x) * 0.18; m.y += (m.ty - m.y) * 0.18;
+    m.glow += ((m.on ? 1 : 0) - m.glow) * 0.08;
+    draw();
+    raf = (m.on || m.glow > 0.01) ? requestAnimationFrame(loop) : 0;
+  }
+  addEventListener('pointermove', e => {
+    const inGutter = e.clientX < colL || e.clientX > colR;
+    if (inGutter && !m.on && m.glow < 0.02) { m.x = e.clientX; m.y = e.clientY; }
+    m.tx = e.clientX; m.ty = e.clientY; m.on = inGutter;
+    if (!raf && !reduced) raf = requestAnimationFrame(loop);
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { m.on = false; });
+  addEventListener('resize', size);
+  size();
+}
+
 function wire() {
   $$('[data-sound]').forEach(b => {
     b.setAttribute('aria-pressed', String(SFX.on)); b.setAttribute('aria-label', SFX.on ? 'Sound on' : 'Sound off');
@@ -192,7 +272,7 @@ function wire() {
   });
   document.addEventListener('click', e => {
     const c = e.target.closest('[data-copy]');
-    if (c) { copy(c.dataset.copy, c.dataset.copyLabel || 'Copied'); return; }
+    if (c) { copy(c.dataset.copy, c.dataset.copyLabel || 'copied', c); return; }
     const s = e.target.closest('[data-sfx]');
     if (s) SFX.play(s.dataset.sfx, { x: e.clientX });
   });
@@ -207,6 +287,7 @@ function wire() {
     });
   }
   mascots();
+  gutter();
 }
 
 window.KV = { $, $$, reduced, canHover, store, SFX, toast, toggleSound, copy };

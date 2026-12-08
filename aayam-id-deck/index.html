@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aayam ID · Deck</title>
+<meta name="description" content="Aayam ID: every past job, confirmed by the company that employed you. A deck for HR teams and for investors.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/aayam-id-deck/deck.css">
+</head>
+<body class="t-companies">
+
+<!-- logo + pen filter -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="pen" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3"/>
+    </filter>
+    <symbol id="aayam" viewBox="0 0 5635 1795">
+      <g transform="translate(41 1105) scale(1 -1)" fill="currentColor">
+        <path id="lg-a" d="M977 965H311V805Q315 805 319.0 801.0Q323 797 326 797Q318 797 317 798Q317 803 466 830Q521 840 575 840Q800 840 864 714Q907 630 907 375V-10Q886 -2 748 55Q748 87 735 96Q682 65 648 49Q540 -2 397 -2Q200 -2 93 122Q41 182 41 256Q41 339 123 421Q282 580 518 580Q661 580 748 514V606Q704 662 662.5 681.0Q621 700 549 698Q388 695 254 639Q194 614 137 594V668Q150 679 175 701Q179 706 180 707V965H-25V1085H977ZM748 332Q748 376 643 411Q556 440 498 440Q287 440 160 288Q109 227 109 188Q130 115 274 115Q460 115 614 208Q748 289 748 332Z"/>
+        <use href="#lg-a" transform="translate(973 0)"/>
+        <path transform="translate(1946 0)" d="M1149 1085 1147 965H303L305 375Q305 245 350 186Q401 121 528 115Q609 111 690 168Q762 218 809 295Q860 379 860 459L858 836L1067 764V-260Q1067 -447 895 -565Q736 -674 522 -674Q160 -674 7 -477Q-55 -397 -55 -340Q-54 -215 85 -130Q208 -55 340 -55L467 -225Q295 -237 159 -298Q70 -338 70 -401Q81 -492 207 -562Q282 -604 401 -604Q674 -604 813 -427Q879 -343 879 -231V176Q814 70 532 70Q295 70 173 232Q113 311 113 412V965H-29V1085Z"/>
+        <use href="#lg-a" transform="translate(3081 0)"/>
+        <path transform="translate(4054 0)" d="M1524 965H1194L1196 825Q1332 775 1392 694Q1454 610 1454 467Q1454 261 1289 113Q1258 85 1194 40Q1115 -16 1094 -16Q1073 -16 901 160Q1007 166 1122 228Q1231 286 1307 370Q1389 460 1389 561Q1389 661 1278 700Q1224 719 1171 717Q847 704 774 340L569 424Q569 508 634 612Q658 650 659 655Q659 702 524 702Q351 702 255 550Q213 483 213 416Q213 276 342 151L532 -33Q358 27 209 141Q10 293 10 467Q10 687 232 795Q329 842 432 842Q564 842 696 763Q746 733 754 731Q830 764 921 802Q969 822 1018 829L1020 965H-20V1085H1524Z"/>
+      </g>
+    </symbol>
+    <!-- hand arrow, pointing right, 120x40 -->
+    <symbol id="arr" viewBox="0 0 120 40">
+      <path d="M4 24 C 34 10, 70 30, 108 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M94 9 L109 18 L96 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="bar">
+  <a class="back" href="/">← kv404.dev</a>
+  <div class="mark" aria-hidden="true"><svg><use href="#aayam"/></svg><span>ID</span></div>
+  <div class="track" role="group" aria-label="Who is this deck for">
+    <button type="button" data-t="companies" aria-pressed="true">For companies</button>
+    <button type="button" data-t="investors" aria-pressed="false">For investors</button>
+  </div>
+  <div class="nav">
+    <button type="button" class="nb" id="prev" aria-label="Previous slide">←</button>
+    <span class="cnt" id="cnt" aria-live="polite">01 / 11</span>
+    <button type="button" class="nb" id="next" aria-label="Next slide">→</button>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progi"></i></div>
+</header>
+
+<main id="view">
+<div id="stage">
+
+<!-- ============ COVER (shared) ============ -->
+<section class="slide cover" data-id="cover" aria-label="Cover">
+  <div class="cv-l">
+    <div class="logo"><svg><use href="#aayam"/></svg><span>ID</span></div>
+    <h1 class="hd xl">Every past job,<br><span class="s">confirmed by the company that employed you.</span></h1>
+    <p class="lede" data-only="companies">Verified work history for HR teams in India. Check a new hire's past jobs in the time it takes them to say yes.</p>
+    <p class="lede" data-only="investors">One ID per person. Each job on it is written and sealed by the employer, and shared only when the holder agrees. Built around India's DPDP Act.</p>
+    <div class="cv-meta"><span class="pill b" data-only="companies">For HR teams</span><span class="pill b" data-only="investors">For investors</span><span class="mono dim">kv404.dev/aayam-id</span></div>
+  </div>
+  <div class="cv-r">
+    <div class="idc tilt">
+      <div class="idc-top"><svg class="idc-lg"><use href="#aayam"/></svg><span class="idc-id">ID</span><span class="idc-v"><i></i>VERIFIED</span></div>
+      <div class="idc-nm"><b>Devpratap Singh</b><span>Senior Software Engineer</span></div>
+      <div class="idc-bt"><div><small>SERIAL</small><b>AYM-7Q4K-2918</b></div><div class="idc-st"><span>NL</span><span>NR</span><span>KF</span></div></div>
+    </div>
+    <div class="note cv-n1">one person, one ID<svg class="ink a-dn"><use href="#arr"/></svg></div>
+    <div class="note cv-n2"><svg class="ink a-up"><use href="#arr"/></svg>one stamp per job,<br>from that employer</div>
+    <div class="note small cv-n3">sample ID</div>
+  </div>
+</section>
+
+<!-- ============ PROBLEM (shared, two wordings) ============ -->
+<section class="slide" data-id="problem" aria-label="The problem">
+  <div class="eb"><b class="n"></b><i></i>The problem</div>
+  <h2 class="hd" data-only="companies">Background checks take weeks.<br><span class="s">Experience letters take minutes to fake.</span></h2>
+  <h2 class="hd" data-only="investors">Hiring runs on work history<br><span class="s">that nobody can check quickly.</span></h2>
+  <div class="stats">
+    <div class="stat"><small>Employment checks</small><b>11.15%</b><span>of white-collar employment checks in H1 FY26 found a discrepancy</span></div>
+    <div class="stat"><small>Resumes</small><b>17%</b><span>didn't match the candidate's actual credentials</span></div>
+    <div class="stat"><small>Per past employer</small><b>7–14</b><span>working days for one employment check</span></div>
+  </div>
+  <div class="today">
+    <span class="mono dim">HOW IT'S DONE TODAY</span>
+    <div class="loop"><span>Email the old HR</span><svg class="ink sm"><use href="#arr"/></svg><span>Wait</span><svg class="ink sm"><use href="#arr"/></svg><span>Call</span><svg class="ink sm"><use href="#arr"/></svg><span>Wait again</span><svg class="ink sm"><use href="#arr"/></svg><span>A PDF letter you can't check</span></div>
+    <div class="note b" data-only="companies">and the offer sits there while you wait</div>
+    <div class="note b" data-only="investors">and every job switch starts the check from zero</div>
+  </div>
+  <p class="src">Sources: AuthBridge Workforce Fraud Files 2025 and H1 FY26 · Springworks check turnaround times</p>
+</section>
+
+<!-- ============ WHY NOW (investors) ============ -->
+<section class="slide" data-id="whynow" data-track="investors" aria-label="Why now">
+  <div class="eb"><b class="n"></b><i></i>Why now</div>
+  <h2 class="hd">India built the rails.<br><span class="s">Employers still hold the rest.</span></h2>
+  <div class="cols2 wn">
+    <div>
+      <p class="lede">Consent-based data sharing is becoming law. Every formal worker already has an EPFO work record. What's missing is the part only an employer can confirm.</p>
+      <div class="tline">
+        <span class="mono dim">DPDP ACT ROLLOUT</span>
+        <div class="tl-row">
+          <div class="tl-pt done"><i></i><b>Nov 2025</b><small>Rules notified; Data Protection Board set up</small></div>
+          <div class="tl-pt now"><i></i><b>Nov 2026 · now</b><small>Consent managers can register</small></div>
+          <div class="tl-pt"><i></i><b>May 2027</b><small>Consent and notice duties apply in full</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="box epfo">
+      <span class="mono dim">WHAT AN EPFO RECORD SHOWS</span>
+      <ul class="ticks">
+        <li class="y">Employer</li>
+        <li class="y">Dates</li>
+        <li class="n">Role and skills</li>
+        <li class="n">Performance and exit</li>
+        <li class="n">Salary history</li>
+      </ul>
+      <div class="note b epfo-n">Aayam ID adds these,<br>signed by the employer<svg class="ink a-l"><use href="#arr"/></svg></div>
+    </div>
+  </div>
+  <p class="src">Sources: MeitY DPDP Rules 2025 (notified 13 Nov 2025) · EPFO</p>
+</section>
+
+<!-- ============ WHAT IT IS (shared) ============ -->
+<section class="slide" data-id="what" aria-label="What Aayam ID is">
+  <div class="eb"><b class="n"></b><i></i>The product</div>
+  <h2 class="hd">One ID per person.<br><span class="s">Every job on it, signed by the employer.</span></h2>
+  <div class="what">
+    <div class="what-card">
+      <div class="idc big">
+        <div class="idc-top"><svg class="idc-lg"><use href="#aayam"/></svg><span class="idc-id">ID</span><span class="idc-v"><i></i>VERIFIED</span></div>
+        <div class="idc-nm"><b>Devpratap Singh</b><span>Senior Software Engineer</span></div>
+        <div class="idc-bt"><div><small>SERIAL</small><b>AYM-7Q4K-2918</b></div><div class="idc-st"><span>NL</span><span>NR</span><span>KF</span></div></div>
+      </div>
+      <span class="co co1"><i>1</i></span><span class="co co2"><i>2</i></span><span class="co co3"><i>3</i></span>
+    </div>
+    <ol class="parts">
+      <li><i>1</i><div><b>The holder</b><span>One person, one ID. Matched by PAN, so a second sign-up finds the first ID.</span></div></li>
+      <li><i>2</i><div><b>The serial</b><span>Never reused, never changes. With a date of birth, it opens the basic details.</span></div></li>
+      <li><i>3</i><div><b>Employer stamps</b><span>One per job, written by the company that employed them. Not typed in by the candidate.</span></div></li>
+    </ol>
+  </div>
+  <div class="facts">
+    <div><b>7 days</b><span>sensitive details stay open after a yes</span></div>
+    <div><b>~2 min</b><span>for HR to seal an exit record</span></div>
+    <div><b>1</b><span>ID per person, serial never reused</span></div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS (shared) ============ -->
+<section class="slide" data-id="how" aria-label="How it works">
+  <div class="eb"><b class="n"></b><i></i>How it works</div>
+  <h2 class="hd">Issued once.<br><span class="s">Checked in the time it takes to say yes.</span></h2>
+  <svg class="flow" viewBox="0 0 1380 330" role="img" aria-label="HR issues the ID, the holder carries it, a new employer asks, the holder says yes, the employer sees verified history">
+    <g class="ink-g">
+      <rect x="20" y="30" width="220" height="150" rx="20"/>
+      <rect x="305" y="30" width="220" height="150" rx="20"/>
+      <rect x="590" y="30" width="220" height="150" rx="20"/>
+      <rect x="875" y="30" width="220" height="150" rx="20"/>
+      <rect class="hl" x="1160" y="30" width="220" height="150" rx="20"/>
+      <!-- arrows -->
+      <path d="M246 104 C 262 96, 282 112, 298 102"/><path d="M288 94 L299 102 L289 112"/>
+      <path d="M531 104 C 547 96, 567 112, 583 102"/><path d="M573 94 L584 102 L574 112"/>
+      <path d="M816 104 C 832 96, 852 112, 868 102"/><path d="M858 94 L869 102 L859 112"/>
+      <path d="M1101 104 C 1117 96, 1137 112, 1153 102"/><path d="M1143 94 L1154 102 L1144 112"/>
+      <!-- icons -->
+      <g transform="translate(108 56)"><rect x="0" y="0" width="44" height="52" rx="5"/><path d="M9 14h26M9 25h26M9 36h16"/></g>
+      <g transform="translate(398 50)"><rect x="0" y="0" width="34" height="62" rx="8"/><path d="M13 54h8"/><rect x="6" y="12" width="22" height="14" rx="3"/></g>
+      <g transform="translate(680 54)"><circle cx="20" cy="20" r="17"/><path d="M33 33 L48 50"/></g>
+      <g transform="translate(962 52)"><circle cx="24" cy="26" r="24"/><path d="M13 27 L21 35 L36 18"/></g>
+      <g class="hl" transform="translate(1240 58)"><rect x="0" y="0" width="60" height="40" rx="6"/><path d="M8 12h20M8 22h28M8 32h14"/><circle cx="48" cy="28" r="6"/></g>
+    </g>
+    <g class="ft">
+      <text x="130" y="150">HR issues the ID</text>
+      <text x="415" y="150">Holder carries it</text>
+      <text x="700" y="150">New employer asks</text>
+      <text x="985" y="150">Holder says yes</text>
+      <text x="1270" y="150" class="hl">Verified history</text>
+    </g>
+    <g class="fs">
+      <text x="130" y="220">staff list, matched by PAN</text>
+      <text x="415" y="220">on their phone, for life</text>
+      <text x="700" y="220">with serial + date of birth</text>
+      <text x="985" y="220">for salary, performance, exit</text>
+      <text x="1270" y="220">each job confirmed by</text>
+      <text x="1270" y="246">the employer that had them</text>
+    </g>
+  </svg>
+  <div class="exitrow">
+    <span class="note b">and when someone leaves:</span>
+    <span class="chip">HR writes the exit record</span><svg class="ink sm"><use href="#arr"/></svg>
+    <span class="chip">sealed with SHA-256</span><svg class="ink sm"><use href="#arr"/></svg>
+    <span class="chip">lands on their ID</span><svg class="ink sm"><use href="#arr"/></svg>
+    <span class="chip">holder sees it, can flag it</span>
+  </div>
+</section>
+
+<!-- ============ TWO LOCKS (shared) ============ -->
+<section class="slide" data-id="locks" aria-label="What opens when">
+  <div class="eb"><b class="n"></b><i></i>What opens when</div>
+  <h2 class="hd">Two locks.<br><span class="s">The serial opens the basics. A yes opens the rest.</span></h2>
+  <div class="locks">
+    <div class="lk">
+      <span class="tag">Basic</span>
+      <b>Role · Dates · Skills</b>
+      <dl><dt>Opens with</dt><dd>ID serial + date of birth</dd><dt>Needs approval</dt><dd>No</dd></dl>
+      <div class="note">enough to know the jobs are real</div>
+    </div>
+    <div class="lk sens">
+      <span class="tag o">Sensitive</span>
+      <b>Salary · Performance · Exit</b>
+      <dl><dt>Opens with</dt><dd>The holder taps yes in the app</dd><dt>Open for</dt><dd>7 days, then it closes</dd></dl>
+      <div class="days" aria-label="Open for 7 days, closed on day 8">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span class="x">8</span>
+      </div>
+      <div class="note b days-n">closes on its own</div>
+    </div>
+    <div class="phone">
+      <div class="ps">
+        <div class="ps-bar"><span>9:41</span><span>Aayam</span></div>
+        <div class="ps-in">
+          <small>New request</small>
+          <b>A new employer wants to see:</b>
+          <div class="tg"><span>Salary</span><i class="on"></i></div>
+          <div class="tg"><span>Performance and exit</span><i class="on"></i></div>
+          <p>Access ends on its own in 7 days.</p>
+          <div class="ps-bt"><span class="o">Decline</span><span>Yes, allow</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="foot-l">No reply, or a no? The employer still sees the basic details. Nothing else opens.</p>
+</section>
+
+<!-- ============ ISSUE (companies) ============ -->
+<section class="slide" data-id="issue" data-track="companies" aria-label="Issuing IDs to your staff">
+  <div class="eb"><b class="n"></b><i></i>For HR · Getting started</div>
+  <h2 class="hd">Bring your whole team on.<br><span class="s">One upload.</span></h2>
+  <div class="issue">
+    <ol class="steps">
+      <li><i>1</i><div><b>Upload your staff list</b><span>A CSV or an export from your HRMS. Once.</span></div></li>
+      <li><i>2</i><div><b>Each person is matched by PAN</b><span>The same PAN that's linked to their PF account.</span></div></li>
+      <li><i>3</i><div><b>Their ID lands on their phone</b><span>One per person, for life. The serial is never reused.</span></div></li>
+    </ol>
+    <div class="win">
+      <div class="win-h"><b>Issue Aayam IDs</b><span class="tag g">6 of 6 issued</span></div>
+      <div class="drop">staff_list.csv</div>
+      <table class="tb">
+        <thead><tr><th>Employee</th><th>PAN</th><th>Aayam ID</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Rahul Mehta</td><td class="mono">XXXXX1043P</td><td class="mono">AYM-2F7D-0413</td><td><span class="tag g sm">✓ matched</span></td></tr>
+          <tr><td>Sana Iqbal</td><td class="mono">XXXXX7730Q</td><td class="mono">AYM-9KQ1-7730</td><td><span class="tag g sm">✓ matched</span></td></tr>
+          <tr><td>Arjun Nair</td><td class="mono">XXXXX5521R</td><td class="mono">AYM-3K8P-5521</td><td><span class="tag g sm">✓ matched</span></td></tr>
+          <tr><td>Priyanka Kaur</td><td class="mono">XXXXX2096K</td><td class="mono">AYM-6TB4-2096</td><td><span class="tag g sm">✓ matched</span></td></tr>
+          <tr><td>Vikram Rao</td><td class="mono">XXXXX1185M</td><td class="mono">AYM-8MZ3-1185</td><td><span class="tag g sm">✓ matched</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="phone sm">
+      <div class="ps">
+        <div class="ps-bar"><span>9:41</span><span>Aayam</span></div>
+        <div class="ps-in">
+          <div class="pn">Your Aayam ID is ready</div>
+          <div class="mini"><svg class="idc-lg"><use href="#aayam"/></svg><b>Sana Iqbal</b><code>AYM-9KQ1-7730</code></div>
+          <div class="pn g">✓ Identity matched by PAN</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note b iss-n">you do this once</div>
+  <p class="note small iss-s">sample names</p>
+</section>
+
+<!-- ============ VERIFY (companies) ============ -->
+<section class="slide" data-id="verify" data-track="companies" aria-label="Checking a new hire">
+  <div class="eb"><b class="n"></b><i></i>For HR · Checking a new hire</div>
+  <h2 class="hd">Three steps.<br><span class="s">No calls, no emails, no chasing.</span></h2>
+  <div class="vfy">
+    <div class="vs">
+      <span class="k">1</span><b>You enter the serial and date of birth</b>
+      <div class="form">
+        <label>Aayam ID serial<span class="mono">AYM-7Q4K-2918</span></label>
+        <label>Date of birth<span class="mono">14 / 03 / 1996</span></label>
+        <span class="btn">Check history</span>
+      </div>
+      <p>Role, dates and skills open right away.</p>
+    </div>
+    <svg class="ink mid"><use href="#arr"/></svg>
+    <div class="vs">
+      <span class="k">2</span><b>The candidate says yes on their phone</b>
+      <div class="ask">
+        <small>Request from your company</small>
+        <div class="tg"><span>Salary</span><i class="on"></i></div>
+        <div class="tg"><span>Performance and exit</span><i class="on"></i></div>
+        <div class="ps-bt"><span class="o">Decline</span><span>Yes, allow</span></div>
+      </div>
+      <p>Salary, performance and exit open for 7 days.</p>
+    </div>
+    <svg class="ink mid"><use href="#arr"/></svg>
+    <div class="vs hl">
+      <span class="k">3</span><b>You see the verified history</b>
+      <div class="hist">
+        <div><b>Kite Finance</b><small>Senior Engineer · 2024 – now</small><span class="tag g sm">✓</span></div>
+        <div><b>Nova Retail</b><small>Software Engineer II · 2021 – 24</small><span class="tag g sm">✓</span></div>
+        <div><b>Nimbus Labs</b><small>Associate · 2019 – 21</small><span class="tag g sm">✓</span></div>
+      </div>
+      <p>Each job shows who confirmed it, and when.</p>
+    </div>
+  </div>
+  <div class="note vf-n">no reply? you still see the basics</div>
+</section>
+
+<!-- ============ EXIT SEAL (shared) ============ -->
+<section class="slide" data-id="seal" aria-label="Sealing an exit record">
+  <div class="eb"><b class="n"></b><i></i><span data-only="companies">For HR · When someone leaves</span><span data-only="investors">The record</span></div>
+  <h2 class="hd">Someone leaves.<br><span class="s">HR writes the record and seals it.</span></h2>
+  <div class="seal">
+    <div class="rec">
+      <div class="rec-h"><b>Arjun Nair</b><span class="mono dim">AYM-3K8P-5521 · last day 30 Nov</span></div>
+      <div class="fields">
+        <div><small>Role</small><span>Support Lead</span></div>
+        <div><small>Dates</small><span>Jun 2021 – Nov 2026</span></div>
+        <div><small>Skills</small><span>Zendesk, team of 8</span></div>
+        <div><small>Performance</small><span id="perf">Exceeds</span></div>
+        <div><small>Exit</small><span>Resigned · eligible for rehire</span></div>
+        <div><small>Salary <em>(optional)</em></small><span class="dim">Not shared</span></div>
+      </div>
+      <div class="fp" id="fp">
+        <small>SHA-256 FINGERPRINT</small>
+        <code id="fph">computing…</code>
+        <span class="tag g sm" id="fps">✓ matches the seal</span>
+      </div>
+      <button type="button" class="try" id="try">Try an edit: change one word</button>
+    </div>
+    <ul class="pts">
+      <li><b>~2 minutes</b><span>for HR to write and seal one exit record. Salary is optional.</span></li>
+      <li><b>Any edit shows</b><span>Change one character and the fingerprint stops matching. New records are added, never written over.</span></li>
+      <li><b>The holder sees it</b><span>It appears in their app the moment it's sealed, and they can flag anything wrong.</span></li>
+    </ul>
+  </div>
+  <div class="note b seal-n">this is the part nobody can fake</div>
+</section>
+
+<!-- ============ TIME SAVED (companies) ============ -->
+<section class="slide" data-id="time" data-track="companies" aria-label="Time saved per hire">
+  <div class="eb"><b class="n"></b><i></i>Time per hire</div>
+  <h2 class="hd">The work moves to the day someone leaves.<br><span class="s">So hiring doesn't wait for it.</span></h2>
+  <div class="vs2">
+    <div class="side old">
+      <span class="mono dim">TODAY</span>
+      <b class="big">7–14<small>working days</small></b>
+      <span class="per">per past employer, per hire</span>
+      <ul><li>Emails and calls to an HR team that owes you nothing</li><li>A letter on a letterhead you can't check</li><li>Repeated for the same person at every job switch</li></ul>
+    </div>
+    <div class="side new">
+      <span class="mono b">WITH AAYAM ID</span>
+      <b class="big">One tap<small>from the candidate</small></b>
+      <span class="per">for salary, performance and exit</span>
+      <ul><li>Basic details open the moment you enter the serial</li><li>The record was sealed when they left their last job, in about 2 minutes</li><li>Sealed once, read by every next employer</li></ul>
+    </div>
+  </div>
+  <p class="foot-l">Honest limit: this covers jobs at companies that issue Aayam IDs. Jobs elsewhere still need the old check, until those employers join.</p>
+</section>
+
+<!-- ============ CONSENT (companies) ============ -->
+<section class="slide" data-id="consent" data-track="companies" aria-label="Consent and compliance">
+  <div class="eb"><b class="n"></b><i></i>Consent and compliance</div>
+  <h2 class="hd">Nothing about a person,<br><span class="s">without that person.</span></h2>
+  <div class="cns">
+    <table class="mx">
+      <thead><tr><th>Who</th><th>Role, dates, skills</th><th>Salary</th><th>Performance, exit</th></tr></thead>
+      <tbody>
+        <tr><td>New employer's HR<small>with the serial and date of birth</small></td><td class="y">✓</td><td class="c">If allowed</td><td class="c">If allowed</td></tr>
+        <tr><td>Past employer's HR<small>only their own record</small></td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>The holder<small>everything about them</small></td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Anyone else<small>no serial, no consent</small></td><td class="n">✕</td><td class="n">✕</td><td class="n">✕</td></tr>
+      </tbody>
+    </table>
+    <ul class="rules">
+      <li><b>Shaped around the DPDP Act</b><span>Consent is asked for one purpose, for a set time, and the holder can see every check.</span></li>
+      <li><b>Only reviewed employers write</b><span>And only about people on their own payroll.</span></li>
+      <li><b>The holder can flag</b><span>Anything wrong goes back to the employer that wrote it.</span></li>
+    </ul>
+  </div>
+  <p class="foot-l">Your legal team should review the consent flow during the pilot. We'd rather hear it early.</p>
+</section>
+
+<!-- ============ MOAT (investors) ============ -->
+<section class="slide" data-id="moat" data-track="investors" aria-label="Why it's hard to copy">
+  <div class="eb"><b class="n"></b><i></i>Why it's hard to copy</div>
+  <h2 class="hd">Records only an employer can write.<br><span class="s">Every new issuer makes every ID more useful.</span></h2>
+  <div class="moat">
+    <ol class="steps">
+      <li><i>1</i><div><b>Employer-signed</b><span>A job is confirmed by the company that employed the person. A candidate can't type it in, and a rival can't scrape it.</span></div></li>
+      <li><i>2</i><div><b>Sealed and append-only</b><span>Each record carries a SHA-256 seal. The history only grows, and it grows with every exit.</span></div></li>
+      <li><i>3</i><div><b>One ID per person</b><span>Matched by PAN, serial never reused. Records pile up in one place instead of scattering.</span></div></li>
+    </ol>
+    <svg class="loopsvg" id="loop" viewBox="0 0 640 560" role="img" aria-label="A loop: a company issues IDs, staff carry them, someone switches jobs, the new employer checks the ID, then starts issuing too"></svg>
+  </div>
+</section>
+
+<!-- ============ GTM (investors) ============ -->
+<section class="slide" data-id="gtm" data-track="investors" aria-label="Go to market">
+  <div class="eb"><b class="n"></b><i></i>Go-to-market</div>
+  <h2 class="hd">Start with HR teams.<br><span class="s">Let job switches carry it further.</span></h2>
+  <div class="gtm">
+    <div class="g"><span class="k">1</span><b>Pilots</b><span>Direct to HR teams that hire often, and through HR conferences.</span></div>
+    <svg class="ink mid"><use href="#arr"/></svg>
+    <div class="g"><span class="k">2</span><b>Whole staff on board</b><span>One staff-list upload puts an ID on every employee's phone.</span></div>
+    <svg class="ink mid"><use href="#arr"/></svg>
+    <div class="g"><span class="k">3</span><b>Leavers carry it</b><span>Each exit adds a sealed record. The ID goes with them to the next job.</span></div>
+    <svg class="ink mid"><use href="#arr"/></svg>
+    <div class="g hl"><span class="k">4</span><b>Next employer meets it</b><span>They check a hire in seconds, then issue IDs for their own staff.</span></div>
+  </div>
+  <div class="cols2 gtm2">
+    <div class="box"><span class="mono dim">THE WEDGE</span><p>Exit records. HR already writes something when a person leaves. Aayam ID makes that record useful to the next employer, and to the person.</p></div>
+    <div class="box"><span class="mono dim">WHO FEELS IT FIRST</span><p>Teams that run many background checks and wait on many past employers. They gain the most from each new issuer.</p></div>
+  </div>
+  <div class="note b gtm-n">every pilot puts an ID in every employee's pocket</div>
+</section>
+
+<!-- ============ BUILT SO FAR (investors) ============ -->
+<section class="slide" data-id="built" data-track="investors" aria-label="What is built so far">
+  <div class="eb"><b class="n"></b><i></i>Where it stands</div>
+  <h2 class="hd">It's early.<br><span class="s">Here's exactly what exists.</span></h2>
+  <div class="cols3 built">
+    <div class="box"><span class="mono g">DONE</span>
+      <ul class="ticks"><li class="y">Product designed end to end: HR web app, holder app, issuing, checking, exit sealing</li><li class="y">Access model: who sees what, for how long</li><li class="y">Seal method: SHA-256 over the sorted record</li><li class="y">Launch deck for HR teams</li></ul></div>
+    <div class="box"><span class="mono o">NOT YET</span>
+      <ul class="ticks"><li class="n">Production build</li><li class="n">Live employers or holders</li><li class="n">PAN and EPFO integrations</li><li class="n">Legal review against the final DPDP rules</li></ul></div>
+    <div class="box hl"><span class="mono b">NEXT</span>
+      <p>Build the pilot version with the first HR teams, and learn from their real exits and real hires.</p>
+      <div class="note b">no customers yet.<br>that's what the pilots are for.</div></div>
+  </div>
+</section>
+
+<!-- ============ PILOT (companies) ============ -->
+<section class="slide" data-id="pilot" data-track="companies" aria-label="Start a pilot">
+  <div class="eb"><b class="n"></b><i></i>Start a pilot</div>
+  <h2 class="hd">Pilot it with your HR team.<br><span class="s">Pilots are open now.</span></h2>
+  <div class="cols2 pilot">
+    <ol class="steps">
+      <li><i>1</i><div><b>A short call</b><span>We look at how you verify hires today, and where it hurts.</span></div></li>
+      <li><i>2</i><div><b>Upload your staff list once</b><span>Everyone gets an Aayam ID on their phone.</span></div></li>
+      <li><i>3</i><div><b>Seal records for people who leave</b><span>About 2 minutes each.</span></div></li>
+      <li><i>4</i><div><b>Check new hires who carry an ID</b><span>With their consent, in the time it takes them to say yes.</span></div></li>
+      <li class="note b pl-n">start small: one team, real exits</li>
+    </ol>
+    <div class="ask-box">
+      <div class="box"><span class="mono dim">WHAT WE NEED FROM YOU</span><p>One HR contact, a staff export, and honest feedback.</p></div>
+      <div class="box"><span class="mono dim">WHAT YOU GET</span><p>A say in how it works before anyone else, and your exits sealed from day one.</p></div>
+      <div class="contact"><span class="mono dim">TALK TO KV</span><a href="https://linkedin.com/in/kv404">linkedin.com/in/kv404</a><a href="https://x.com/Kv404_">x.com/Kv404_</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ASK (investors) ============ -->
+<section class="slide" data-id="ask" data-track="investors" aria-label="The ask">
+  <div class="eb"><b class="n"></b><i></i>The ask</div>
+  <h2 class="hd">Looking for partners<br><span class="s">to run the first pilots.</span></h2>
+  <div class="cols3 askc">
+    <div class="box"><span class="k">1</span><b>HR teams</b><p>Willing to upload a staff list, seal real exits and check real hires.</p></div>
+    <div class="box"><span class="k">2</span><b>People who know the ground</b><p>Indian HR, payroll, EPFO or DPDP compliance. Advice that saves months.</p></div>
+    <div class="box"><span class="k">3</span><b>Early backers</b><p>Who want to help shape it while it's still small enough to change.</p></div>
+  </div>
+  <div class="note b ask-n">no amounts on this slide, on purpose. first, real exits and real hires.</div>
+  <div class="end">
+    <div class="logo sm"><svg><use href="#aayam"/></svg><span>ID</span></div>
+    <span class="dim">Every past job, confirmed by the company that employed you.</span>
+    <div class="contact"><a href="https://linkedin.com/in/kv404">linkedin.com/in/kv404</a><a href="https://x.com/Kv404_">x.com/Kv404_</a></div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<script src="/aayam-id-deck/deck.js"></script>
+</body>
+</html>

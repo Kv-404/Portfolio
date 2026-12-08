@@ -7,7 +7,8 @@ window.KVGitHub = (() => {
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmt = d => { const x = new Date(d + 'T00:00:00'); return `${DAYS[x.getDay()]} ${x.getDate()} ${MONTHS[x.getMonth()]}`; };
-  const LEAF = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 11.5V6.5C6 3.5 8 1.5 11 1.5 11 4.5 9 6.5 6 6.5ZM6 8C6 6 4.5 4.5 1.5 4.5 1.5 6.5 3 8 6 8Z"/></svg>';
+  const STK = ['s-sprout', 's-plane', 's-blocks', 's-note', 's-heart', 's-quill', 's-folder', 's-moon', 's-cup', 's-door'];
+  const stk = name => { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) | 0; return `<svg aria-hidden="true"><use href="#${STK[Math.abs(h) % STK.length]}"/></svg>`; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   async function load() {
@@ -44,34 +45,32 @@ window.KVGitHub = (() => {
     for (let k = months.length - 2; k >= 0; k--) if (months[k + 1][0] - months[k][0] < 3) months.splice(k, 1);
     const cells = '<i class="pad"></i>'.repeat(pad) + days.map((d, i) => {
       const w = Math.floor((i + pad) / 7), r = (i + pad) % 7;
-      return `<i data-l="${d.level}" data-c="${d.count}" data-d="${d.date}"${i === last ? ' class="today"' : ''} style="--w:${w};--r:${r};--z:${weeks - 1 - w}"></i>`;
+      return `<i data-l="${d.level}" data-c="${d.count}" data-d="${d.date}"${i === last ? ' class="today"' : ''} style="--w:${w};--r:${r};--z:${weeks - 1 - w}">${d.count ? `<b>${d.count > 99 ? '99' : d.count}</b>` : ''}</i>`;
     }).join('');
     box.innerHTML = `
       <div class="gh-scroll">
         <div class="gh-cal" style="--weeks:${weeks}">
           <div class="gh-months">${months.map(([w, m]) => `<span style="--w:${w}">${m}</span>`).join('')}</div>
-          <div class="gh-wd"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
           <div class="gh-grid" role="img" aria-label="${s.total} GitHub contributions in the last year. Longest streak ${s.longest} days.">${cells}</div>
         </div>
       </div>
       <div class="gh-foot mono">
-        <div class="gh-legend">less <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> more
-          <span class="gh-key" hidden><i class="new">${LEAF}</i> new repo</span></div>
-        <a href="https://github.com/Kv-404" target="_blank" rel="noopener">github.com/Kv-404 ↗</a>
+        <span class="gh-sum">${s.total} contributions · last 12 months</span>
+        <div class="gh-legend">Less <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More
+          <span class="gh-key" hidden><i class="new">${stk('kv')}</i> New repo</span></div>
       </div>
       <div class="gh-tip mono" role="status" aria-live="polite" hidden></div>`;
 
     const cal = $('.gh-cal', box), scroll = $('.gh-scroll', box), grid = $('.gh-grid', box), tip = $('.gh-tip', box);
 
-    // dots grow to fill the width; on small screens they stay readable and the graph scrolls
-    const fit = () => {
-      const g = 2.5, room = scroll.clientWidth - 28;
-      const c = Math.max(9, Math.min(16, room / weeks - g));
-      cal.style.setProperty('--c', c + 'px'); cal.style.setProperty('--g', g + 'px');
-      scroll.scrollLeft = scroll.scrollWidth;
-    };
-    fit();
-    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(scroll);
+    // fixed dot size so the numbers stay readable; start at today, drag or scroll for older weeks
+    scroll.scrollLeft = scroll.scrollWidth;
+    const edge = () => { scroll.classList.toggle('at-start', scroll.scrollLeft < 4); scroll.classList.toggle('at-end', scroll.scrollLeft > scroll.scrollWidth - scroll.clientWidth - 4); };
+    scroll.addEventListener('scroll', edge, { passive: true }); edge();
+    let drag = null;
+    scroll.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') drag = { x: e.clientX, l: scroll.scrollLeft, moved: false }; });
+    addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; if (Math.abs(d) > 3) { drag.moved = true; scroll.classList.add('drag'); } scroll.scrollLeft = drag.l - d; });
+    addEventListener('pointerup', () => { drag = null; scroll.classList.remove('drag'); });
     requestAnimationFrame(() => box.classList.add('in'));
 
     // days a public repo was born get a little sprout
@@ -83,7 +82,7 @@ window.KVGitHub = (() => {
       }
       for (const [d] of born) {
         const c = grid.querySelector(`i[data-d="${d}"]`);
-        if (c) { c.classList.add('new'); c.innerHTML = LEAF; }
+        if (c) { c.classList.add('new'); c.innerHTML = stk(born.get(d)[0]); }
       }
       if (born.size) $('.gh-key', box).hidden = false;
     }).catch(() => {});

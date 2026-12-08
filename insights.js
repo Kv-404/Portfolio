@@ -1,109 +1,110 @@
-/* KV — insights section on the home page. Needs common.js and github.js. */
+/* KV — insights section on the home page: visitor stats + chart. Needs common.js. */
 (() => {
 'use strict';
 const { $, SFX } = window.KV;
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const short = d => { const x = new Date(d + 'T00:00:00'); return `${x.getDate()} ${MON[x.getMonth()]}`; };
-const nf = n => n >= 10000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : n.toLocaleString('en-IN');
+const nf = n => n >= 10000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : Math.round(n).toLocaleString('en-IN');
 
-/* ───── visitors (from /api/insights: totals only) ───── */
+// up/down against the 30 days before
+function delta(now, before) {
+  if (!before) return now ? '<i class="dl up">new</i>' : '';
+  const p = (now - before) / before * 100;
+  if (Math.abs(p) < 0.5) return '<i class="dl">±0%</i>';
+  return `<i class="dl ${p > 0 ? 'up' : 'down'}">${p > 0 ? '↗' : '↘'} ${Math.abs(p).toFixed(Math.abs(p) < 10 ? 1 : 0)}%</i>`;
+}
+
 async function traffic() {
   const box = $('#traffic');
   let data = null;
   try { const r = await fetch('/api/insights', { headers: { accept: 'application/json' } }); if (r.ok) data = await r.json(); } catch (e) {}
   if (!data || !data.configured || !data.days || !data.days.length) {
-    box.innerHTML = `<div class="empty">
-      ${chartSVG(Array.from({ length: 30 }, (_, i) => ({ date: '', visits: 3 + Math.sin(i / 3) * 2 + (i % 5), views: 5 + Math.sin(i / 3) * 3 + (i % 7) })), true)}
-      <p class="empty-note">Visitor numbers show up here once the site is live and Cloudflare Web Analytics is on.</p></div>`;
+    const fake = Array.from({ length: 30 }, (_, i) => ({ date: '', visits: 4 + Math.sin(i / 4) * 2 + (i % 5) * 0.4, views: 7 + Math.sin(i / 4) * 3 + (i % 7) * 0.5 }));
+    box.innerHTML = `<div class="empty">${chartSVG(fake, true)}<p class="empty-note">Visitor numbers show up here once Cloudflare Web Analytics has data.</p></div>`;
     return;
   }
-  const t = data.totals || {};
-  const best = data.days.reduce((a, d) => d.views > a.views ? d : a, data.days[0]);
+  const days = data.days.slice(-30), prev = data.days.slice(0, -30);
+  const now = data.now, before = data.before;
+  const best = days.reduce((a, d) => d.views > a.views ? d : a, days[0]);
+  const prevBest = prev.reduce((a, d) => Math.max(a, d.views), 0);
+  const ppv = now.visits ? now.views / now.visits : 0, ppvB = before.visits ? before.views / before.visits : 0;
   box.innerHTML = `
-    <div class="gh-stats tr-stats">
-      <div><b>${nf(t.visits || 0)}</b><span>visits</span></div>
-      <div><b>${nf(t.views || 0)}</b><span>page views</span></div>
-      <div><b>${nf(best.views)}</b><span>best day · ${short(best.date)}</span></div>
-      <div><b>${t.visits ? (t.views / t.visits).toFixed(1) : '0'}</b><span>pages per visit</span></div>
+    <div class="tr-stats">
+      <div><span>Visits</span><b>${nf(now.visits)}${delta(now.visits, before.visits)}</b></div>
+      <div><span>Page views</span><b>${nf(now.views)}${delta(now.views, before.views)}</b></div>
+      <div><span>Pages per visit</span><b>${ppv.toFixed(1)}${delta(ppv, ppvB)}</b></div>
+      <div><span>Best day · ${short(best.date)}</span><b>${nf(best.views)}${delta(best.views, prevBest)}</b></div>
     </div>
-    <div class="tr-chart">${chartSVG(data.days, false)}<div class="gh-tip mono" hidden></div></div>
-    <div class="tr-legend mono"><span class="lv">visits</span><span class="lp">page views</span></div>
-    ${data.pages && data.pages.length ? `<h3 class="sub">Most viewed</h3><ul class="tops">${(() => {
-      const max = Math.max(...data.pages.map(p => p.views), 1);
-      return data.pages.map(p => `<li><span class="mono">${esc(p.path)}</span><i style="--w:${(p.views / max * 100).toFixed(1)}%"></i><b class="mono">${nf(p.views)}</b></li>`).join('');
-    })()}</ul>` : ''}`;
-  hover(box, data.days);
+    <div class="tr-legend mono"><span class="lv">Visits</span><span class="lp">Page views</span></div>
+    <div class="tr-chart">${chartSVG(days, false)}<div class="gh-tip mono" hidden></div></div>`;
+  hover(box, days);
 }
 
-// a slightly wobbly, hand-drawn line chart
+// smooth line through the points (monotone, so it never overshoots below zero)
+function smooth(pts) {
+  if (pts.length < 2) return '';
+  const n = pts.length, dx = [], m = [], t = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = pts[i + 1][0] - pts[i][0]; m[i] = (pts[i + 1][1] - pts[i][1]) / dx[i]; }
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) { t[i] = t[i + 1] = 0; continue; }
+    const a = t[i] / m[i], b = t[i + 1] / m[i], h = a * a + b * b;
+    if (h > 9) { const k = 3 / Math.sqrt(h); t[i] = k * a * m[i]; t[i + 1] = k * b * m[i]; }
+  }
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const h = dx[i] / 3;
+    d += ` C${(pts[i][0] + h).toFixed(1)} ${(pts[i][1] + t[i] * h).toFixed(1)} ${(pts[i + 1][0] - h).toFixed(1)} ${(pts[i + 1][1] - t[i + 1] * h).toFixed(1)} ${pts[i + 1][0].toFixed(1)} ${pts[i + 1][1].toFixed(1)}`;
+  }
+  return d;
+}
+const G = { W: 640, H: 230, L: 4, R: 4, T: 34, B: 24 };
+const gx = (i, n) => G.L + i * (G.W - G.L - G.R) / Math.max(1, n - 1);
+
 function chartSVG(days, ghost) {
-  const W = 640, H = 200, L = 6, R = 6, T = 18, B = 26;
-  const max = Math.max(...days.map(d => d.views), 1) * 1.12;
-  const x = i => L + i * (W - L - R) / Math.max(1, days.length - 1);
+  const { W, H, L, R, T, B } = G, n = days.length;
+  const max = Math.max(...days.map(d => d.views), 1) * 1.08;
   const y = v => T + (H - T - B) * (1 - v / max);
-  const line = key => days.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(d[key]).toFixed(1)}`).join(' ');
-  const area = `${line('views')} L${x(days.length - 1)} ${H - B} L${x(0)} ${H - B} Z`;
-  let best = 0; days.forEach((d, i) => { if (d.views > days[best].views) best = i; });
-  const ticks = ghost ? '' : days.map((d, i) => (i % 7 === 0 || i === days.length - 1) ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${short(d.date)}</text>` : '').join('');
-  const grid = [0.25, 0.5, 0.75].map(f => `<path d="M${L} ${(T + (H - T - B) * f).toFixed(1)} H${W - R}"/>`).join('');
-  const bx = x(best), by = y(days[best].views);
+  const pts = key => days.map((d, i) => [gx(i, n), y(d[key])]);
+  const pv = smooth(pts('views')), vv = smooth(pts('visits'));
+  const area = `${pv} L${gx(n - 1, n)} ${H - B} L${gx(0, n)} ${H - B} Z`;
+  let bi = 0; days.forEach((d, i) => { if (d.views > days[bi].views) bi = i; });
+  const bx = gx(bi, n), by = y(days[bi].views), anchor = bx < 90 ? 'start' : bx > W - 90 ? 'end' : 'middle';
+  const ticks = ghost ? '' : days.map((d, i) => (i % 7 === 2 || i === n - 1) && !(i !== n - 1 && i > n - 5) ? `<text x="${gx(i, n)}" y="${H - 6}" text-anchor="${i === n - 1 ? 'end' : 'middle'}">${short(d.date)}</text>` : '').join('');
   return `<svg class="chart${ghost ? ' ghost' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ghost ? 'Empty chart' : 'Visits and page views per day for the last 30 days'}">
-    <g class="grid">${grid}<path d="M${L} ${H - B} H${W - R}" class="base"/></g>
+    <defs><linearGradient id="trfade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".16"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+    <g class="grid">${[0.33, 0.66].map(f => `<path d="M${L} ${(T + (H - T - B) * f).toFixed(1)} H${W - R}"/>`).join('')}<path d="M${L} ${H - B} H${W - R}" class="base"/></g>
     <path class="area" d="${area}"/>
-    <g class="pen"><path class="lp" d="${line('views')}"/><path class="lv" d="${line('visits')}"/></g>
-    ${ghost ? '' : `<g class="best"><circle cx="${bx}" cy="${by}" r="4"/><path d="M${bx + (bx > W - 140 ? -14 : 14)} ${by - 14} q${bx > W - 140 ? -18 : 18} -10 ${bx > W - 140 ? -40 : 40} -8"/><text x="${bx + (bx > W - 140 ? -60 : 60)}" y="${by - 20}" text-anchor="middle">best day</text></g>`}
-    <g class="ticks">${ticks}</g>
+    <path class="ln lp" d="${pv}"/><path class="ln lv" d="${vv}"/>
+    ${ghost ? '' : `<g class="best"><path d="M${bx} ${by} V${T - 8}"/><text x="${bx}" y="${T - 14}" text-anchor="${anchor}">Best day <tspan>${days[bi].views}</tspan></text><circle cx="${bx}" cy="${by}" r="3.5"/></g>`}
+    <g class="xt">${ticks}</g>
     <path class="guide" d="M0 ${T} V${H - B}" style="opacity:0"/>
+    <circle class="dot dv" r="4" cx="-9" cy="-9"/><circle class="dot dp" r="4" cx="-9" cy="-9"/>
   </svg>`;
 }
+
 function hover(box, days) {
-  const svg = $('.chart', box), tip = $('.gh-tip', box), guide = $('.guide', svg);
-  if (!svg) return;
+  const svg = $('.chart', box), tip = $('.gh-tip', box), guide = $('.guide', svg), dv = $('.dv', svg), dp = $('.dp', svg);
+  const wrap = $('.tr-chart', box), n = days.length;
+  const max = Math.max(...days.map(d => d.views), 1) * 1.08, y = v => G.T + (G.H - G.T - G.B) * (1 - v / max);
   let lastI = -1;
   svg.addEventListener('pointermove', e => {
-    const r = svg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width;
-    const i = Math.max(0, Math.min(days.length - 1, Math.round((fx * 640 - 6) / ((640 - 12) / (days.length - 1)))));
+    const r = svg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width * G.W;
+    const i = Math.max(0, Math.min(n - 1, Math.round((fx - G.L) / ((G.W - G.L - G.R) / (n - 1)))));
     if (i === lastI) return; lastI = i;
-    const gx = 6 + i * (640 - 12) / (days.length - 1);
-    guide.setAttribute('d', `M${gx} 18 V174`); guide.style.opacity = 1;
-    const d = days[i];
-    tip.textContent = `${short(d.date)} · ${d.visits} visits · ${d.views} views`;
+    const x = gx(i, n), d = days[i];
+    guide.setAttribute('d', `M${x} ${G.T} V${G.H - G.B}`); guide.style.opacity = 1; svg.classList.add('hov');
+    dv.setAttribute('cx', x); dv.setAttribute('cy', y(d.visits)); dp.setAttribute('cx', x); dp.setAttribute('cy', y(d.views));
+    tip.innerHTML = `<b>${short(d.date)}</b> · ${d.visits} visit${d.visits === 1 ? '' : 's'} · ${d.views} view${d.views === 1 ? '' : 's'}`;
     tip.hidden = false;
-    const bw = box.querySelector('.tr-chart').getBoundingClientRect().width;
-    tip.style.left = Math.max(0, Math.min(bw - tip.offsetWidth, gx / 640 * bw - tip.offsetWidth / 2)) + 'px';
-    tip.style.top = '-6px';
-    SFX.play('note', { i: Math.min(10, Math.round(d.views / Math.max(...days.map(x => x.views), 1) * 10)), v: 0.014, x: e.clientX });
+    const bw = wrap.getBoundingClientRect().width;
+    tip.style.left = Math.max(0, Math.min(bw - tip.offsetWidth, x / G.W * bw - tip.offsetWidth / 2)) + 'px';
+    tip.style.top = '-30px';
+    SFX.play('note', { i: Math.min(10, Math.round(d.views / Math.max(...days.map(z => z.views), 1) * 10)), v: 0.014, x: e.clientX });
   });
-  svg.addEventListener('pointerleave', () => { tip.hidden = true; guide.style.opacity = 0; lastI = -1; });
-}
-
-/* ───── public repos + languages ───── */
-const LANG = { JavaScript: '#f7df1e', TypeScript: '#3178c6', Python: '#4b8bbe', Java: '#ed8b00', 'C++': '#3c8fd6', C: '#a8b9cc', HTML: '#e34f26', CSS: '#663399', Rust: '#dea584', Dart: '#40c4ff', 'Jupyter Notebook': '#f37626', Shell: '#4eaa25', TSQL: '#e48e00', PLpgSQL: '#336791', GLSL: '#5586a4' };
-async function repos() {
-  const box = $('#repos');
-  try {
-    const all = await window.KVGitHub.repos();
-    const stars = all.reduce((a, x) => a + x.stargazers_count, 0);
-    const langs = {};
-    for (const x of all) if (x.language) langs[x.language] = (langs[x.language] || 0) + 1;
-    const ls = Object.entries(langs).sort((a, b) => b[1] - a[1]);
-    const tot = ls.reduce((a, [, n]) => a + n, 0) || 1;
-    const top = ls.slice(0, 7), rest = ls.slice(7).reduce((a, [, n]) => a + n, 0);
-    if (rest) top.push(['Other', rest]);
-    $('#rp-sum').textContent = `${all.length} public · ${stars} ★`;
-    const recent = all.slice(0, 6);
-    box.innerHTML = `
-      <div class="langbar" role="img" aria-label="Main language of each public repo">${top.map(([l, n]) => `<span style="--w:${(n / tot * 100).toFixed(2)}%;--b:${LANG[l] || 'var(--dim)'}" title="${esc(l)}: ${n}"></span>`).join('')}</div>
-      <ul class="langs">${top.map(([l, n]) => `<li style="--b:${LANG[l] || 'var(--dim)'}"><i></i>${esc(l)} <span class="mono dim">${n}</span></li>`).join('')}</ul>
-      <h3 class="sub">Recently pushed</h3>
-      <ul class="recent">${recent.map((x, k) => `<li><a href="${esc(x.html_url)}" target="_blank" rel="noopener" data-note="${k + 2}">
-        <b>${esc(x.name)}</b><span>${esc(x.description || '')}</span><small class="mono">${x.language ? esc(x.language) + ' · ' : ''}${short(x.pushed_at.slice(0, 10))}</small></a></li>`).join('')}</ul>`;
-  } catch (e) {
-    box.innerHTML = '<p class="pad"><a class="mono" href="https://github.com/Kv-404?tab=repositories" target="_blank" rel="noopener">See repos on GitHub ↗</a></p>';
-  }
+  svg.addEventListener('pointerleave', () => { tip.hidden = true; guide.style.opacity = 0; svg.classList.remove('hov'); dv.setAttribute('cx', -9); dp.setAttribute('cx', -9); lastI = -1; });
 }
 
 traffic();
-repos();
 })();

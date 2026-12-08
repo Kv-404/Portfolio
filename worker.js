@@ -1,9 +1,9 @@
 // Cloudflare Worker for kv404.dev: serves the static site (wrangler.jsonc assets)
 // and one small API, GET /api/insights
 //
-// Returns daily totals for the last 30 days from Cloudflare Web Analytics,
-// plus view counts for this site's own pages. Nothing per visitor: no IPs,
-// countries, referrers, devices or user agents ever leave this function.
+// Returns daily visits and page views for the last 60 days from Cloudflare Web
+// Analytics (30 to show, 30 before that to compare). Nothing per visitor: no
+// IPs, paths, countries, referrers, devices or user agents leave this Worker.
 //
 // Needs three secrets on the Worker (Settings → Variables and Secrets).
 // They are secrets and must never be committed to this public repo:
@@ -12,7 +12,6 @@
 //   CF_SITE_TAG    the Web Analytics site tag (32 hex characters)
 // For local `wrangler dev`, put them in .dev.vars (git-ignored).
 
-const PAGES = ['/', '/aayam-id', '/foyer', '/aayam', '/image-to-poem'];
 const HEX32 = /^[a-f0-9]{32}$/i;
 
 function json(body, maxAge) {
@@ -35,11 +34,10 @@ async function insights(env) {
 
   const day = d => d.toISOString().slice(0, 10);
   const until = new Date();
-  const since = new Date(until.getTime() - 29 * 864e5);
+  const since = new Date(until.getTime() - 59 * 864e5);
   const filter = `{ siteTag: "${env.CF_SITE_TAG}", date_geq: "${day(since)}", date_leq: "${day(until)}" }`;
   const query = `{ viewer { accounts(filter: { accountTag: "${env.CF_ACCOUNT_ID}" }) {
-    days: rumPageloadEventsAdaptiveGroups(limit: 60, filter: ${filter}, orderBy: [date_ASC]) { count sum { visits } dimensions { date } }
-    pages: rumPageloadEventsAdaptiveGroups(limit: 200, filter: ${filter}, orderBy: [count_DESC]) { count dimensions { requestPath } }
+    days: rumPageloadEventsAdaptiveGroups(limit: 100, filter: ${filter}, orderBy: [date_ASC]) { count sum { visits } dimensions { date } }
   } } }`;
 
   let acc;
@@ -65,16 +63,8 @@ async function insights(env) {
     days.push({ date: d, visits: v.visits, views: v.views });
   }
 
-  // only this site's own pages, never raw paths (they could hold anything)
-  const views = new Map(PAGES.map(p => [p, 0]));
-  for (const g of acc.pages || []) {
-    const p = (g.dimensions.requestPath || '').replace(/\/+$/, '') || '/';
-    if (views.has(p)) views.set(p, views.get(p) + (g.count || 0));
-  }
-  const pages = [...views].map(([path, v]) => ({ path, views: v })).filter(p => p.views > 0).sort((a, b) => b.views - a.views);
-
-  const totals = days.reduce((a, d) => ({ visits: a.visits + d.visits, views: a.views + d.views }), { visits: 0, views: 0 });
-  const body = { configured: true, since: day(since), until: day(until), days, pages, totals };
+  const sum = list => list.reduce((a, d) => ({ visits: a.visits + d.visits, views: a.views + d.views }), { visits: 0, views: 0 });
+  const body = { configured: true, since: day(since), until: day(until), days, now: sum(days.slice(-30)), before: sum(days.slice(0, -30)) };
   memo = { at: Date.now(), body };
   return json(body, 3600);
 }
