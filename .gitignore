@@ -1,0 +1,7 @@
+# secrets for local `wrangler dev` — never commit
+.dev.vars
+.env
+.wrangler/
+node_modules/
+.DS_Store
+.claude/

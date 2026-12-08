@@ -1,0 +1,214 @@
+/* KV — shared bits for every page: sound, toast, mascots. No libraries. */
+(() => {
+'use strict';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canHover = matchMedia('(hover: hover)').matches;
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+};
+
+/* ───────────── sound ─────────────
+   Everything is made in code with Web Audio: a soft marimba, paper,
+   water drops. A small room reverb and a compressor keep it glued
+   together; sounds pan to where they happen on screen. */
+const SFX = (() => {
+  let ctx = null, out = null, wet = null, noise = null;
+  let on = store.get('sound') !== 'off';
+  const lastAt = {};
+  const GAP = { hover: 40, note: 45, plip: 28, splash: 90, tick: 22, pop: 60, giggle: 400, blub: 200 };
+  // D major pentatonic, two octaves and a bit
+  const SCALE = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99, 880, 987.77, 1174.66];
+
+  function init() {
+    if (ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -20; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+    comp.connect(ctx.destination);
+    out = ctx.createGain(); out.gain.value = 0.8; out.connect(comp);
+    // tiny room: decaying stereo noise as the impulse
+    const len = ctx.sampleRate * 1.4, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    const conv = ctx.createConvolver(); conv.buffer = ir;
+    wet = ctx.createGain(); wet.gain.value = 0.28; wet.connect(conv); conv.connect(comp);
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    return true;
+  }
+  function bus(pan, rev) {
+    const g = ctx.createGain();
+    let tail = g;
+    if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, pan || 0)); g.connect(p); tail = p; }
+    tail.connect(out);
+    if (rev) { const s = ctx.createGain(); s.gain.value = rev; tail.connect(s); s.connect(wet); }
+    return g;
+  }
+  const vary = (x, amt) => x * (1 + (Math.random() * 2 - 1) * amt);
+  function osc({ f, f2, type = 'sine', a = 0.004, d = 0.2, v = 0.05, at = 0, pan = 0, rev = 0 }) {
+    const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d * 0.9);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+    o.connect(g).connect(bus(pan, rev));
+    o.start(t); o.stop(t + a + d + 0.05);
+  }
+  function nz({ f = 1000, f2, q = 1, type = 'bandpass', a = 0.004, d = 0.15, v = 0.03, at = 0, pan = 0, rev = 0 }) {
+    const t = ctx.currentTime + at, s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noise; s.loop = true;
+    fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t);
+    if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+    s.connect(fl).connect(g).connect(bus(pan, rev));
+    s.start(t, Math.random() * 0.5); s.stop(t + a + d + 0.05);
+  }
+  // a soft wooden bar: fundamental + quick bright partials + a tiny knock
+  function marimba(freq, v, at = 0, pan = 0, rev = 0.3) {
+    freq = vary(freq, 0.004);
+    osc({ f: freq, d: 0.55, v, at, pan, rev });
+    osc({ f: freq * 3.98, d: 0.09, v: v * 0.3, at, pan, rev });
+    osc({ f: freq * 9.1, d: 0.025, v: v * 0.12, type: 'triangle', at, pan });
+    nz({ f: 2400, q: 0.8, d: 0.012, v: v * 0.25, at, pan });
+  }
+  function plip(pan, at = 0, v = 0.03) {
+    const f = 650 + Math.random() * 600;
+    osc({ f, f2: f * (2.2 + Math.random()), d: 0.05 + Math.random() * 0.03, v, at, pan, rev: 0.35 });
+  }
+  const lib = {
+    hover: o => nz({ f: vary(4200, 0.1), q: 3, d: 0.022, v: 0.014, pan: o.pan }),
+    note: o => marimba(SCALE[Math.max(0, Math.min(SCALE.length - 1, o.i | 0))] * (o.oct || 1), o.v || 0.03, 0, o.pan, 0.35),
+    click: o => { osc({ f: vary(1500, 0.05), f2: 650, d: 0.045, v: 0.05, pan: o.pan }); nz({ f: 3500, type: 'highpass', d: 0.012, v: 0.02, pan: o.pan }); },
+    open: o => { nz({ f: 700, f2: 3200, q: 0.7, a: 0.05, d: 0.28, v: 0.03, pan: o.pan }); marimba(SCALE[3], 0.03, 0.05, o.pan, 0.5); marimba(SCALE[6], 0.025, 0.12, o.pan, 0.5); },
+    close: o => { nz({ f: 3000, f2: 600, q: 0.7, a: 0.02, d: 0.22, v: 0.025, pan: o.pan }); marimba(SCALE[5], 0.022, 0.02, o.pan, 0.4); marimba(SCALE[2], 0.02, 0.09, o.pan, 0.4); },
+    swipe: o => { nz({ f: 1200, f2: 2800, q: 0.8, a: 0.02, d: 0.14, v: 0.025, pan: o.pan }); marimba(SCALE[(o.i ?? 4) % SCALE.length], 0.024, 0.03, o.pan); },
+    toggle: o => { for (const at of [0, 0.075]) { nz({ f: 2800, type: 'highpass', d: 0.01, v: 0.07, at, pan: o.pan }); osc({ f: 2200, d: 0.012, v: 0.02, at, pan: o.pan }); } },
+    on: o => [0, 2, 4, 7].forEach((n, k) => marimba(SCALE[n], 0.028, k * 0.07, o.pan, 0.45)),
+    off: o => [7, 4, 2].forEach((n, k) => marimba(SCALE[n], 0.024, k * 0.07, o.pan, 0.45)),
+    copy: o => { marimba(SCALE[4], 0.03, 0, o.pan, 0.4); marimba(SCALE[8], 0.03, 0.08, o.pan, 0.5); },
+    tick: o => nz({ f: vary(2600, 0.25), q: 4, d: 0.018, v: 0.018, pan: o.pan }),
+    pop: o => { osc({ f: vary(1100, 0.1), f2: 260, d: 0.05, v: 0.05, pan: o.pan }); nz({ f: 5000, type: 'highpass', d: 0.008, v: 0.025, pan: o.pan }); },
+    plip: o => plip(o.pan, 0, o.v || 0.025),
+    splash: o => {
+      const k = Math.max(0.25, Math.min(1, o.k ?? 0.6));
+      nz({ f: 2600, f2: 380, type: 'lowpass', q: 0.6, a: 0.008, d: 0.26 + k * 0.15, v: 0.045 * k, pan: o.pan, rev: 0.3 });
+      const n = 1 + (k * 3 | 0); for (let i = 0; i < n; i++) plip(o.pan + (Math.random() - 0.5) * 0.3, 0.05 + Math.random() * 0.22, 0.018 + k * 0.012);
+    },
+    blub: o => { for (let i = 0; i < 3; i++) { const f = vary(240 + i * 80, 0.1); osc({ f, f2: f * 2.1, d: 0.07, v: 0.035, at: i * 0.07, pan: o.pan, rev: 0.25 }); } },
+    boop: o => { osc({ f: 330, f2: 700, d: 0.11, v: 0.055, pan: o.pan, rev: 0.2 }); osc({ f: 700, f2: 1050, d: 0.09, v: 0.035, at: 0.1, pan: o.pan, rev: 0.3 }); },
+    giggle: o => [990, 1180, 1050, 1320].forEach((f, k) => osc({ f: vary(f, 0.03), f2: f * 1.15, d: 0.035, v: 0.018, at: k * 0.055, pan: o.pan })),
+    land: o => { nz({ f: 900, f2: 300, type: 'lowpass', d: 0.18, v: 0.04, pan: o.pan, rev: 0.3 }); plip(o.pan, 0.04); plip(o.pan, 0.11); },
+  };
+  function panOf(o) {
+    if (o.pan != null) return o.pan;
+    let x = o.x;
+    if (x == null && o.el && o.el.getBoundingClientRect) { const r = o.el.getBoundingClientRect(); x = r.left + r.width / 2; }
+    return x == null ? 0 : (x / innerWidth * 2 - 1) * 0.6;
+  }
+  function play(name, o = {}) {
+    if (!on || !ctx || ctx.state !== 'running') return;
+    const now = performance.now(), gap = GAP[name] || 0;
+    if (gap && now - (lastAt[name] || 0) < gap) return;
+    lastAt[name] = now;
+    o.pan = panOf(o);
+    lib[name] && lib[name](o);
+  }
+  // the first real gesture unlocks audio
+  const unlock = () => { if (on && init()) ctx.resume(); };
+  addEventListener('pointerdown', unlock, { capture: true });
+  addEventListener('keydown', unlock, { capture: true });
+
+  function set(v) {
+    on = v; store.set('sound', v ? 'on' : 'off');
+    $$('[data-sound]').forEach(b => { b.setAttribute('aria-pressed', String(v)); b.setAttribute('aria-label', v ? 'Sound on' : 'Sound off'); });
+    if (v && init()) ctx.resume().then(() => lib.on({ pan: 0.3 }));
+  }
+  return { play, set, SCALE, get on() { return on; }, _offSound() { if (ctx && ctx.state === 'running') lib.off({ pan: 0.3 }); } };
+})();
+
+function toast(msg) {
+  const t = $('#toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1600);
+}
+
+function toggleSound() {
+  const v = !SFX.on;
+  if (!v) SFX._offSound();
+  SFX.set(v);
+  toast(v ? 'Sound on' : 'Sound off');
+}
+async function copy(text, label = 'Copied') {
+  try { await navigator.clipboard.writeText(text); SFX.play('copy'); toast(label); }
+  catch (e) { toast(text); }
+}
+
+/* ───────────── mascots ─────────────
+   .lost  = the hand-drawn blob holding a sign (404 page, About)
+   .crit  = the dot critter mark in the header */
+function mascots() {
+  const blobs = $$('.lost');
+  if (blobs.length && !reduced) {
+    addEventListener('pointermove', e => {
+      for (const b of blobs) {
+        const r = b.getBoundingClientRect(); if (!r.width) continue;
+        const ex = r.left + r.width * 0.36, ey = r.top + r.height * 0.52;
+        const dx = e.clientX - ex, dy = e.clientY - ey, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 220);
+        b.style.setProperty('--px', (dx / d * 3.2 * k).toFixed(2) + 'px');
+        b.style.setProperty('--py', (dy / d * 2.6 * k).toFixed(2) + 'px');
+      }
+    }, { passive: true });
+  }
+  for (const b of blobs) {
+    const words = (b.dataset.say || '').split('|').filter(Boolean);
+    let i = 0;
+    const poke = e => {
+      b.classList.remove('jump'); void b.getBoundingClientRect(); b.classList.add('jump');
+      SFX.play('boop', { x: e.clientX });
+      if (words.length) { i = (i + 1) % words.length; const t = $('.sign-t', b); if (t) t.textContent = words[i]; }
+    };
+    b.addEventListener('click', poke);
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke({ clientX: b.getBoundingClientRect().left }); } });
+    if (canHover) b.addEventListener('pointerenter', e => SFX.play('giggle', { x: e.clientX }));
+  }
+  for (const m of $$('.mark')) {
+    if (canHover) m.addEventListener('pointerenter', e => { m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop'); SFX.play('giggle', { x: e.clientX }); });
+  }
+}
+
+/* ───────────── shared wiring ───────────── */
+function wire() {
+  $$('[data-sound]').forEach(b => {
+    b.setAttribute('aria-pressed', String(SFX.on)); b.setAttribute('aria-label', SFX.on ? 'Sound on' : 'Sound off');
+    b.addEventListener('click', toggleSound);
+  });
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-copy]');
+    if (c) { copy(c.dataset.copy, c.dataset.copyLabel || 'Copied'); return; }
+    const s = e.target.closest('[data-sfx]');
+    if (s) SFX.play(s.dataset.sfx, { x: e.clientX });
+  });
+  if (canHover) {
+    document.addEventListener('pointerover', e => {
+      const n = e.target.closest('[data-note]');
+      if (n && !n.contains(e.relatedTarget)) { SFX.play('note', { i: +n.dataset.note, v: 0.022, x: e.clientX }); return; }
+      const st = e.target.closest('.bh');
+      if (st && !st.contains(e.relatedTarget)) { SFX.play('pop', { x: e.clientX }); return; }
+      const el = e.target.closest('.gbtn, .links a, .links button, .ibtn, .btn, .c-foot button, .ticks button, .thumbs button');
+      if (el && !el.contains(e.relatedTarget)) SFX.play('hover', { x: e.clientX });
+    });
+  }
+  mascots();
+}
+
+window.KV = { $, $$, reduced, canHover, store, SFX, toast, toggleSound, copy };
+wire();
+})();

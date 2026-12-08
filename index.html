@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV</title>
+<meta name="description" content="KV. CSE student in Mumbai. Aayam, Foyer, Aayam ID and a few experiments.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#work">Skip to work</a>
+
+<!-- hand-drawn sticker set + filters -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- crayon wobble + white sticker edge + soft shadow -->
+    <filter id="stkf" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="w"/>
+      <feMorphology in="w" operator="dilate" radius="2.2" result="d"/>
+      <feFlood flood-color="#fffdf6"/>
+      <feComposite in2="d" operator="in" result="edge"/>
+      <feOffset in="edge" dy="1.2" result="eo"/>
+      <feGaussianBlur in="eo" stdDeviation="1.1" result="sh"/>
+      <feColorMatrix in="sh" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .35 0" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="edge"/><feMergeNode in="w"/></feMerge>
+    </filter>
+    <!-- wobbly pen line for doodles -->
+    <filter id="penf" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="2" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/>
+    </filter>
+    <symbol id="s-folder" viewBox="0 0 40 40">
+      <path d="M5 11.5c0-1.2.9-2 2-2h8.4c.6 0 1.1.3 1.5.7l2.2 2.6h13.4c1.1 0 2 .9 2 2V31c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2z" fill="#f2b134" stroke="#2b2118" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M10 12.5l14-2.6 1.6 9-14 2.6z" fill="#fffdf6" stroke="#2b2118" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M13 14.6l7.5-1.4M13.5 17.2l5-.9" stroke="#6ea8ff" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M3.6 19.2c-.2-1.1.6-2 1.7-2h29.6c1.1 0 1.9 1 1.7 2.1l-2 11.9c-.2 1-1 1.8-2 1.8H7.3c-1 0-1.8-.7-2-1.7z" fill="#f7c948" stroke="#2b2118" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M8 22.5c3 .4 6 .3 9-.2" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="s-plane" viewBox="0 0 40 40">
+      <path d="M4.5 19.5L35 6.5l-7.4 27.2-8.4-8z" fill="#eaf2ff" stroke="#1f2a44" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M35 6.5L19.2 25.7l-1.3 8.6 4.6-5.1" fill="#9cc3ff" stroke="#1f2a44" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M4.5 19.5l14.7 6.2" stroke="#1f2a44" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M2.5 30c2.5-1.5 4.5-1 6.5.5M5 35c2-1.2 3.6-.8 5.2.3" stroke="#6ea8ff" stroke-width="1.4" stroke-linecap="round" fill="none" stroke-dasharray="2 2.4"/>
+    </symbol>
+    <symbol id="s-cup" viewBox="0 0 40 40">
+      <path d="M20 13.2c-1.6-2.6-5.6-1.6-5 1.4.4 2 3 3.4 5 5 2-1.6 4.6-3 5-5 .6-3-3.4-4-5-1.4z" fill="#ff6fb5" stroke="#3a1426" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M8.5 21h21l-1.6 11.2c-.2 1.3-1.3 2.3-2.6 2.3H12.7c-1.3 0-2.4-1-2.6-2.3z" fill="#fffdf6" stroke="#2b2118" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M29.2 23.5h2.2c2 0 3.2 1.4 3 3.2-.3 2-2 3.1-4 3.1h-1.9" fill="none" stroke="#2b2118" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M9.2 24.5c6.5 1 13 1 19.6 0" stroke="#8b5a2b" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M13 29.5c1.5.5 3 .6 4.5.4" stroke="#e9dccb" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="s-blocks" viewBox="0 0 40 40">
+      <rect x="4.5" y="21" width="14" height="13" rx="2.4" fill="#6ea8ff" stroke="#1f2a44" stroke-width="1.6" transform="rotate(-4 11.5 27.5)"/>
+      <rect x="20.5" y="21.5" width="14" height="12.5" rx="2.4" fill="#3ddc97" stroke="#123326" stroke-width="1.6" transform="rotate(3 27.5 27.7)"/>
+      <rect x="12" y="7.5" width="15" height="13" rx="2.4" fill="#ff9f43" stroke="#3b220b" stroke-width="1.6" transform="rotate(7 19.5 14)"/>
+      <path d="M8 24.5l4 0M24 25l4.2.3M16 11l4.2.6" stroke="#fffdf6" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="s-note" viewBox="0 0 40 40">
+      <path d="M8 6.5h20.5c1.1 0 2 .9 2 2v24c0 1.1-.9 2-2 2H8c-1.1 0-2-.9-2-2v-24c0-1.1.9-2 2-2z" fill="#c9b6ff" stroke="#2a1f4a" stroke-width="1.6" transform="rotate(-5 18 20)"/>
+      <path d="M11 13l14-1.2M11.3 17.5l12-1M11.6 22l9-.8" stroke="#fffdf6" stroke-width="1.5" stroke-linecap="round" transform="rotate(-5 18 20)"/>
+      <path d="M26.5 31.5l8.5-15 3 1.7-8.5 15-3.6 1.9z" fill="#ffd166" stroke="#2b2118" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M35 16.5l1-1.8c.4-.7 1.3-.9 2-.5.7.4.9 1.3.5 2l-1 1.8z" fill="#ff6fb5" stroke="#2b2118" stroke-width="1.3"/>
+    </symbol>
+    <symbol id="s-sprout" viewBox="0 0 40 40">
+      <path d="M19.5 22c0-5 .4-8 1.5-11" stroke="#1d5c3a" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <path d="M20.6 13.5c-1.8-4.5-6.8-6-10.6-4.6 1 4.4 6 7 10.6 4.6z" fill="#3ddc97" stroke="#123326" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M21.2 12.2c2.2-4 7.6-4.8 10.8-2.8-1.6 4.2-7 5.8-10.8 2.8z" fill="#7ef0b5" stroke="#123326" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M9.5 21.5h21l-2.2 12c-.2 1-1 1.7-2 1.7H13.7c-1 0-1.8-.7-2-1.7z" fill="#e07a4f" stroke="#3b1a0b" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M8.5 20.5h23v3.4h-23z" fill="#f0956b" stroke="#3b1a0b" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M14 28c1.4.5 2.8.5 4 .2" stroke="#ffc2a6" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="s-heart" viewBox="0 0 40 40">
+      <path d="M20 12.5c-3-5.6-12.6-4-12 3.4.4 5.6 7.4 9.8 12 14.6 4.6-4.8 11.6-9 12-14.6.6-7.4-9-9-12-3.4z" fill="#ff6fb5" stroke="#3a1426" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M12.5 14.5c.6-1.8 2.4-2.6 4-2" stroke="#ffd0e6" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="s-moon" viewBox="0 0 40 40">
+      <path d="M24.5 6.5A13.5 13.5 0 1 0 33.5 28 11 11 0 0 1 24.5 6.5z" fill="#ffe9a8" stroke="#3b2f0b" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="16" cy="18" r="1.6" fill="#e9c96a"/><circle cx="20" cy="27" r="2.2" fill="#e9c96a"/>
+      <path d="M33 9l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#ffd166" stroke="#3b2f0b" stroke-width=".8"/>
+    </symbol>
+    <symbol id="s-chart" viewBox="0 0 40 40">
+      <path d="M6 8.5h27.5c1.1 0 2 .9 2 2V31c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2V10.5c0-1.1.9-2 2-2z" fill="#fffdf6" stroke="#1f2a44" stroke-width="1.6" transform="rotate(-3 20 20)"/>
+      <path d="M9 27l6-7 5 4 6-9 5 3" fill="none" stroke="#3ddc97" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="15" r="2.2" fill="#ff9f43" stroke="#3b220b" stroke-width="1.2"/>
+      <path d="M9 31h22" stroke="#b9c4dd" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="s-id" viewBox="0 0 40 40">
+      <rect x="4" y="9" width="32" height="22" rx="3.5" fill="#20263a" stroke="#0e1220" stroke-width="1.6" transform="rotate(-6 20 20)"/>
+      <g transform="rotate(-6 20 20)">
+        <circle cx="12.5" cy="18" r="3.4" fill="#9cc3ff" stroke="#0e1220" stroke-width="1.2"/>
+        <path d="M7.8 26.5c.6-2.8 2.4-4.2 4.7-4.2s4.1 1.4 4.7 4.2" fill="#9cc3ff" stroke="#0e1220" stroke-width="1.2"/>
+        <path d="M20 16h11M20 20h8M20 24h10" stroke="#e8f1ff" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="31.5" cy="12.6" r="1.6" fill="#3ddc97"/>
+      </g>
+    </symbol>
+    <symbol id="s-door" viewBox="0 0 40 40">
+      <path d="M9 35V8.5c0-1.2 1-2 2.2-2h17.6c1.2 0 2.2.8 2.2 2V35z" fill="#3ddc97" stroke="#123326" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M13 35V11h14v24" fill="#7ef0b5" stroke="#123326" stroke-width="1.4" stroke-linejoin="round"/>
+      <rect x="15.5" y="13.5" width="9" height="7" rx="1.2" fill="#fffdf6" stroke="#123326" stroke-width="1.2"/>
+      <circle cx="23.6" cy="25" r="1.4" fill="#ffd166" stroke="#3b2f0b" stroke-width=".9"/>
+      <path d="M5 35.5h30" stroke="#123326" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="s-cal" viewBox="0 0 40 40">
+      <rect x="5.5" y="8.5" width="29" height="26" rx="3" fill="#fffdf6" stroke="#3b220b" stroke-width="1.6" transform="rotate(4 20 21)"/>
+      <path d="M6.6 9.2l28 2-.6 6.8-28-2z" fill="#ff9f43" stroke="#3b220b" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M13 6.5v5M27 7.5v5" stroke="#3b220b" stroke-width="2" stroke-linecap="round"/>
+      <g fill="#ffc48a"><rect x="10" y="20" width="5" height="4" rx="1"/><rect x="17.6" y="20.6" width="5" height="4" rx="1"/><rect x="9.6" y="26.4" width="5" height="4" rx="1"/></g>
+      <rect x="25" y="21.2" width="5" height="4" rx="1" fill="#ff6fb5"/>
+      <path d="M17 27.5l2 2 4-4.5" fill="none" stroke="#0f9d63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="s-quill" viewBox="0 0 40 40">
+      <path d="M33 5c-9 1-17 7-21 17l-2 6 5-2c9-4 15-11 18-21z" fill="#ffb3d6" stroke="#3a1426" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M31 7c-6 4-11 10-16 19" fill="none" stroke="#3a1426" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M10 28l-3 6" stroke="#3a1426" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M14 34c3-1 5 1 8 0s5-2 8-1" fill="none" stroke="#6ea8ff" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="6.6" cy="34.6" r="1.4" fill="#2a1f4a"/>
+    </symbol>
+    <symbol id="arrow-l" viewBox="0 0 120 60">
+      <path d="M116 8c-14 4-30 6-44 18-10 9-18 20-40 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M40 41c-4 4-8 7-10 9 3 1 8 1 12 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="arrow-r" viewBox="0 0 120 60">
+      <path d="M4 8c14 4 30 6 44 18 10 9 18 20 40 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M80 41c4 4 8 7 10 9-3 1-8 1-12 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="col">
+  <header class="top" id="top">
+    <a class="mark" href="/" aria-label="KV, home" data-sfx="click"><svg class="crit" viewBox="-.2 -.2 11.4 8.4" aria-hidden="true"><g class="cb"><circle cx="3.5" cy="0.5" r="0.43"/><circle cx="4.5" cy="0.5" r="0.43"/><circle cx="5.5" cy="0.5" r="0.43"/><circle cx="6.5" cy="0.5" r="0.43"/><circle cx="7.5" cy="0.5" r="0.43"/><circle cx="2.5" cy="1.5" r="0.43"/><circle cx="3.5" cy="1.5" r="0.43"/><circle cx="4.5" cy="1.5" r="0.43"/><circle cx="5.5" cy="1.5" r="0.43"/><circle cx="6.5" cy="1.5" r="0.43"/><circle cx="7.5" cy="1.5" r="0.43"/><circle cx="8.5" cy="1.5" r="0.43"/><circle cx="1.5" cy="2.5" r="0.43"/><circle cx="2.5" cy="2.5" r="0.43"/><circle cx="3.5" cy="2.5" r="0.43"/><circle cx="4.5" cy="2.5" r="0.43"/><circle cx="5.5" cy="2.5" r="0.43"/><circle cx="6.5" cy="2.5" r="0.43"/><circle cx="7.5" cy="2.5" r="0.43"/><circle cx="8.5" cy="2.5" r="0.43"/><circle cx="9.5" cy="2.5" r="0.43"/><circle cx="1.5" cy="3.5" r="0.43"/><circle cx="2.5" cy="3.5" r="0.43"/><circle cx="4.5" cy="3.5" r="0.43"/><circle cx="5.5" cy="3.5" r="0.43"/><circle cx="6.5" cy="3.5" r="0.43"/><circle cx="8.5" cy="3.5" r="0.43"/><circle cx="9.5" cy="3.5" r="0.43"/><circle cx="0.5" cy="4.5" r="0.43"/><circle cx="1.5" cy="4.5" r="0.43"/><circle cx="2.5" cy="4.5" r="0.43"/><circle cx="4.5" cy="4.5" r="0.43"/><circle cx="5.5" cy="4.5" r="0.43"/><circle cx="6.5" cy="4.5" r="0.43"/><circle cx="8.5" cy="4.5" r="0.43"/><circle cx="9.5" cy="4.5" r="0.43"/><circle cx="10.5" cy="4.5" r="0.43"/><circle cx="0.5" cy="5.5" r="0.43"/><circle cx="2.5" cy="5.5" r="0.43"/><circle cx="3.5" cy="5.5" r="0.43"/><circle cx="4.5" cy="5.5" r="0.43"/><circle cx="5.5" cy="5.5" r="0.43"/><circle cx="6.5" cy="5.5" r="0.43"/><circle cx="7.5" cy="5.5" r="0.43"/><circle cx="8.5" cy="5.5" r="0.43"/><circle cx="10.5" cy="5.5" r="0.43"/><circle cx="0.5" cy="6.5" r="0.43"/><circle cx="1.5" cy="6.5" r="0.43"/><circle cx="2.5" cy="6.5" r="0.43"/><circle cx="3.5" cy="6.5" r="0.43"/><circle cx="4.5" cy="6.5" r="0.43"/><circle cx="5.5" cy="6.5" r="0.43"/><circle cx="6.5" cy="6.5" r="0.43"/><circle cx="7.5" cy="6.5" r="0.43"/><circle cx="8.5" cy="6.5" r="0.43"/><circle cx="9.5" cy="6.5" r="0.43"/><circle cx="10.5" cy="6.5" r="0.43"/><circle cx="0.5" cy="7.5" r="0.43"/><circle cx="2.5" cy="7.5" r="0.43"/><circle cx="4.5" cy="7.5" r="0.43"/><circle cx="6.5" cy="7.5" r="0.43"/><circle cx="8.5" cy="7.5" r="0.43"/><circle cx="10.5" cy="7.5" r="0.43"/></g><g class="cl"><circle cx="3.5" cy="3.5" r="0.43"/><circle cx="7.5" cy="3.5" r="0.43"/><circle cx="3.5" cy="4.5" r="0.43"/><circle cx="7.5" cy="4.5" r="0.43"/></g><g class="cc"><circle cx="1.5" cy="5.5" r="0.43"/><circle cx="9.5" cy="5.5" r="0.43"/></g></svg><span class="mark-t">kv</span></a>
+    <div class="tools">
+      <button class="ibtn" id="kbtn" type="button" aria-label="Open command menu" title="Menu (⌘K)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+      </button>
+      <a class="ibtn gh" href="https://github.com/Kv-404" target="_blank" rel="noopener" aria-label="GitHub" data-sfx="click">
+        <svg viewBox="0 0 16 16" aria-hidden="true" class="fill"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2"/></svg>
+      </a>
+      <button class="ibtn" id="sbtn" type="button" aria-label="Sound on" aria-pressed="true" title="Sound" data-sound>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5L8.5 3v10L5 10H2.5z"/><path class="wv" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.8a6 6 0 0 1 0 8.4"/><path class="x" d="m11 6 3.5 4M14.5 6 11 10"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="wavebox">
+    <canvas id="wave" aria-label="Dotted sea. Move your mouse through it; a small dot creature lives in it." role="img"></canvas>
+    <p class="note l" style="top:34px"><svg class="arr" aria-hidden="true"><use href="#arrow-r"/></svg>drag your mouse through the water. someone lives in there</p>
+  </div>
+
+  <section class="hero" data-sec="Top" style="--c:var(--ink)">
+    <p class="who"><b>KV</b><span class="sep" aria-hidden="true"></span><span class="mono dim loc"><i aria-hidden="true"></i>Mumbai, India · <time id="clock">--:--</time></span></p>
+    <h1>I build small, <span class="scrib">calm tools.<svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10c30-5 62-7 98-5 30 1.6 58 3.4 96-1M14 13.5c40-3 92-3 150-.5" pathLength="1"/></svg></span></h1>
+    <p class="lede">CSE student in Mumbai, studying cybersecurity and networking. I make software a person can still read a month later: a timetable my college runs on (<b style="--a:var(--orange)">Aayam</b>), a new tab page (<b style="--a:var(--green)">Foyer</b>), and a few experiments.</p>
+  </section>
+
+  <section class="block" id="work" data-sec="Work" style="--c:var(--blue)">
+    <h2 class="bh"><svg class="stk" style="--r:-7deg" aria-hidden="true"><use href="#s-folder"/></svg>Work <span class="hint mono">click a row</span></h2>
+    <p class="note r" style="top:196px"><svg class="arr" aria-hidden="true"><use href="#arrow-l"/></svg>my college runs its timetable on this one</p>
+    <div class="grp"><span class="yr mono">2026</span>
+      <ul class="rows" id="rows-main"></ul>
+    </div>
+    <div class="grp"><span class="yr mono">Experiments</span>
+      <ul class="rows" id="rows-exp"></ul>
+    </div>
+  </section>
+
+  <section class="block" id="links" data-sec="Links" style="--c:var(--green)">
+    <h2 class="bh"><svg class="stk" style="--r:5deg" aria-hidden="true"><use href="#s-plane"/></svg>Links</h2>
+    <p class="note r" style="top:64px"><svg class="arr" aria-hidden="true"><use href="#arrow-l"/></svg>say hi anywhere</p>
+    <ul class="links">
+      <li><a href="https://github.com/Kv-404" target="_blank" rel="noopener" data-sfx="click" style="--b:var(--ink)"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-github"/></svg><span class="nmx">GitHub</span><span class="mono dim">@Kv-404</span></a></li>
+      <li><a href="https://www.linkedin.com/in/kv404" target="_blank" rel="noopener" data-sfx="click" style="--b:#0a66c2"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-linkedin"/></svg><span class="nmx">LinkedIn</span><span class="mono dim">kv404</span></a></li>
+      <li><a href="https://x.com/Kv404_" target="_blank" rel="noopener" data-sfx="click" style="--b:var(--ink)"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-x"/></svg><span class="nmx">X</span><span class="mono dim">@Kv404_</span></a></li>
+      <li><a href="https://bsky.app/profile/kv404.dev" target="_blank" rel="noopener" data-sfx="click" style="--b:#1185fe"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-bluesky"/></svg><span class="nmx">Bluesky</span><span class="mono dim">kv404.dev</span></a></li>
+      <li><a href="https://www.instagram.com/theycallmekv__/" target="_blank" rel="noopener" data-sfx="click" style="--b:#e4405f"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-instagram"/></svg><span class="nmx">Instagram</span><span class="mono dim">theycallmekv__</span></a></li>
+      <li><button type="button" class="copy" data-copy="Kv404@protonmail.com" data-copy-label="Email copied" style="--b:#8b6cff"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-protonmail"/></svg><span class="nmx">Email</span><span class="mono dim"><span class="cv">Kv404@protonmail.com</span><span class="ct">click to copy</span></span></button></li>
+    </ul>
+  </section>
+
+  <section class="block" id="support" data-sec="Support" style="--c:var(--pink)">
+    <h2 class="bh"><svg class="stk" style="--r:-5deg" aria-hidden="true"><use href="#s-cup"/></svg>Support</h2>
+    <p class="note r" style="top:96px"><svg class="arr" aria-hidden="true"><use href="#arrow-l"/></svg>coffee keeps the side projects alive</p>
+    <p class="txt">Everything here is free and open source. If Foyer or Aayam saved you some time, you can help keep them going.</p>
+    <div class="give">
+      <a class="gbtn spon" href="https://github.com/sponsors/Kv-404" target="_blank" rel="noopener" data-sfx="click"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-githubsponsors"/></svg><span><b>Sponsor</b><small>on GitHub Sponsors</small></span><i aria-hidden="true">↗</i></a>
+      <a class="gbtn bmc" href="https://buymeacoffee.com/404kv" target="_blank" rel="noopener" data-sfx="click"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-buymeacoffee"/></svg><span><b>Buy me a coffee</b><small>buymeacoffee.com/404kv</small></span><i aria-hidden="true">↗</i></a>
+    </div>
+  </section>
+
+  <section class="block" id="stack" data-sec="Stack" style="--c:var(--orange)">
+    <h2 class="bh"><svg class="stk" style="--r:4deg" aria-hidden="true"><use href="#s-blocks"/></svg>Stack</h2>
+    <p class="note r" style="top:230px"><svg class="arr" aria-hidden="true"><use href="#arrow-l"/></svg>networking + security is what the degree is about</p>
+    <div class="stack">
+      <div class="sg" style="--c:var(--blue)"><h3><span>01</span>Languages</h3><div class="chips"><span class="chip" style="--b:#ed8b00"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-openjdk"/></svg>Java</span><span class="chip" style="--b:#4b8bbe"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-python"/></svg>Python</span><span class="chip" style="--b:#a8b9cc"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-c"/></svg>C</span><span class="chip" style="--b:#3c8fd6"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-cplusplus"/></svg>C++</span><span class="chip" style="--b:#dea584"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-rust"/></svg>Rust</span><span class="chip" style="--b:#3178c6"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-typescript"/></svg>TypeScript</span><span class="chip" style="--b:#f7df1e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-javascript"/></svg>JavaScript</span><span class="chip" style="--b:#40c4ff"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-dart"/></svg>Dart</span><span class="chip dot" style="--b:#e48e00">SQL</span><span class="chip" style="--b:#5586a4"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-opengl"/></svg>GLSL</span></div></div>
+      <div class="sg" style="--c:var(--violet)"><h3><span>02</span>Web & 3D</h3><div class="chips"><span class="chip" style="--b:#61dafb"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-react"/></svg>React</span><span class="chip" style="--b:#5fa04e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-nodedotjs"/></svg>Node.js</span><span class="chip" style="--b:#9499ff"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-vite"/></svg>Vite</span><span class="chip" style="--b:#06b6d4"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-tailwindcss"/></svg>Tailwind CSS</span><span class="chip" style="--b:var(--ink)"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-threedotjs"/></svg>Three.js</span><span class="chip" style="--b:#e34f26"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-html5"/></svg>HTML</span><span class="chip" style="--b:#2965f1"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-css3"/></svg>CSS</span></div></div>
+      <div class="sg" style="--c:var(--green)"><h3><span>03</span>Networking</h3><div class="chips"><span class="chip" style="--b:#1679a7"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-wireshark"/></svg>Wireshark</span><span class="chip" style="--b:#1ba0d7"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-cisco"/></svg>Cisco Packet Tracer</span><span class="chip dot" style="--b:var(--green)">TCP/IP</span><span class="chip dot" style="--b:var(--green)">DNS</span><span class="chip dot" style="--b:var(--green)">HTTP</span><span class="chip dot" style="--b:var(--green)">OSI model</span></div></div>
+      <div class="sg" style="--c:var(--pink)"><h3><span>04</span>Security & systems</h3><div class="chips"><span class="chip" style="--b:#fcc624"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-linux"/></svg>Linux</span><span class="chip" style="--b:#4eaa25"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-gnubash"/></svg>Bash</span><span class="chip dot" style="--b:var(--pink)">Cryptography</span><span class="chip dot" style="--b:var(--pink)">Network security</span><span class="chip dot" style="--b:var(--pink)">Web security</span></div></div>
+      <div class="sg" style="--c:var(--orange)"><h3><span>05</span>Cloud & data</h3><div class="chips"><span class="chip" style="--b:#f38020"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-cloudflareworkers"/></svg>Cloudflare Workers</span><span class="chip dot" style="--b:#f38020">D1</span><span class="chip" style="--b:#2088ff"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-githubactions"/></svg>GitHub Actions</span><span class="chip" style="--b:#f05032"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-git"/></svg>Git</span><span class="chip" style="--b:#47a248"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-mongodb"/></svg>MongoDB</span><span class="chip" style="--b:#ffca28"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-firebase"/></svg>Firebase</span><span class="chip" style="--b:#3fcf8e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-supabase"/></svg>Supabase</span></div></div>
+      <div class="sg" style="--c:var(--yellow)"><h3><span>06</span>Machine learning</h3><div class="chips"><span class="chip" style="--b:#ee4c2c"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-pytorch"/></svg>PyTorch</span><span class="chip" style="--b:#f7931e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-scikitlearn"/></svg>scikit-learn</span><span class="chip" style="--b:#ffd21e"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#i-huggingface"/></svg>Hugging Face</span><span class="chip dot" style="--b:var(--yellow)">LoRA</span></div></div>
+    </div>
+  </section>
+
+  <section class="block" id="about" data-sec="About" style="--c:var(--violet)">
+    <h2 class="bh"><svg class="stk" style="--r:-6deg" aria-hidden="true"><use href="#s-note"/></svg>About</h2>
+    <div class="greet-row"><p class="greet" id="greet">Hello!</p><div class="lost sm" role="button" tabindex="0" aria-label="A small blob holding a sign. Click it." data-say="hi!|hello|bye!|hi!"><svg class="lost-svg" viewBox="0 0 132 140" aria-hidden="true">
+  <ellipse class="shadow" cx="50" cy="131" rx="34" ry="5"/>
+  <g class="lb">
+    <g class="sign">
+      <path d="M86 46 L92 124" class="stick"/>
+      <path d="M60 18 L118 13 L121 47 L63 52 Z" class="board"/>
+      <path d="M66 22 L113 18" class="board-hi"/>
+      <text class="sign-t" x="91" y="40" text-anchor="middle" transform="rotate(-5 91 34)">hi!</text>
+    </g>
+    <path class="body" d="M20 84c-3-20 9-38 30-40 22-2 37 12 38 33 1 15-3 30-12 38-10 9-34 10-46 3-9-5-9-20-10-34z"/>
+    <path class="body-hi" d="M32 58c5-5 11-7 17-7"/>
+    <path class="arm" d="M80 86c4-2 7-4 9-8"/>
+    <circle class="hand" cx="89.5" cy="77" r="4.2"/>
+    <path class="arm" d="M24 92c-5 1-8 4-9 8"/>
+    <g class="eyes">
+      <ellipse class="eye" cx="40" cy="76" rx="6.2" ry="7"/>
+      <ellipse class="eye" cx="62" cy="75" rx="6.2" ry="7"/>
+      <g class="pupils"><circle cx="40.5" cy="77" r="3"/><circle cx="62.5" cy="76" r="3"/></g>
+      <g class="lids"><ellipse cx="40" cy="76" rx="6.6" ry="7.4"/><ellipse cx="62" cy="75" rx="6.6" ry="7.4"/></g>
+    </g>
+    <ellipse class="blush" cx="31" cy="90" rx="5" ry="2.6"/>
+    <ellipse class="blush" cx="71" cy="89" rx="5" ry="2.6"/>
+    <path class="mouth" d="M46 92c3 3 8 3 11 0"/>
+    <path class="foot" d="M34 118c-4 0-7 3-6 5 1 2 9 2 11-1"/>
+    <path class="foot" d="M62 118c4 0 7 3 6 5-1 2-9 2-11-1"/>
+  </g>
+</svg></div></div>
+    <p class="txt">I'm KV, a computer science student in Mumbai (B.Tech, 2025 to 2029). The degree is cybersecurity and computer networking, on purpose. A program should say what it keeps: what it stores, what it sends, and what it can finish without calling home.</p>
+    <p class="txt">Java, Python and C++ settle the structure. JavaScript and TypeScript take over once the work lives in a browser.</p>
+  </section>
+
+  <section class="block" id="github" data-sec="GitHub" style="--c:var(--green)">
+    <h2 class="bh"><svg class="stk" style="--r:6deg" aria-hidden="true"><use href="#s-sprout"/></svg>GitHub <span class="hint mono">last 12 months</span></h2>
+    <p class="note r" style="top:70px"><svg class="arr" aria-hidden="true"><use href="#arrow-l"/></svg>each dot is a day. the warm ones were busy</p>
+    <div class="cal" id="cal"><span class="mono dim">Loading activity…</span></div>
+  </section>
+
+  <section class="block" id="insights" data-sec="Insights" style="--c:var(--blue)">
+    <h2 class="bh"><svg class="stk" style="--r:-5deg" aria-hidden="true"><use href="#s-chart"/></svg>Insights <span class="hint mono">visitors · last 30 days</span></h2>
+    <div class="traffic" id="traffic"><p class="mono dim pad">Loading…</p></div>
+    <div class="repos" id="repos-wrap">
+      <h3 class="sub">Repos <span class="mono dim rp-sum" id="rp-sum"></span></h3>
+      <div id="repos"><p class="mono dim">Loading…</p></div>
+    </div>
+    <p class="txt fine-print">Visitor numbers come from Cloudflare Web Analytics: no cookies, no IP addresses, only daily totals. GitHub numbers are public. Both refresh about once an hour.</p>
+  </section>
+
+  <footer class="foot">
+    <p class="sign">thanks for scrolling all the way down.</p>
+    <div class="scene">
+      <canvas id="sea" role="img" aria-label="The Bandra–Worli Sea Link at night, drawn in dots"></canvas>
+      <p class="note in"><svg class="stk sm" style="--r:-10deg" aria-hidden="true"><use href="#s-moon"/></svg>Bandra–Worli Sea Link at night, in dots</p>
+    </div>
+    <div class="fline">
+      <span class="mono dim">© 2026 KV · Mumbai · <a href="#insights">insights</a></span>
+      <span class="mono dim">Press <kbd>⌘</kbd><kbd>K</kbd> to jump</span>
+    </div>
+  </footer>
+</div>
+
+<nav class="ticks" id="ticks" aria-label="Sections"></nav>
+
+<!-- project card -->
+<div class="ov" id="ov" hidden>
+  <div class="ov-bg" data-close></div>
+  <article class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="c-name" tabindex="-1"></article>
+</div>
+
+<!-- command menu -->
+<div class="ov" id="km" hidden>
+  <div class="ov-bg" data-close></div>
+  <div class="kbox" role="dialog" aria-modal="true" aria-label="Command menu">
+    <input id="kin" type="text" placeholder="Jump to a project, section or link…" autocomplete="off" spellcheck="false" aria-controls="klist">
+    <ul id="klist" role="listbox"></ul>
+  </div>
+</div>
+
+<div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/common.js" defer></script>
+<script src="/github.js" defer></script>
+<script src="/app.js" defer></script>
+<script src="/insights.js" defer></script>
+</body>
+</html>

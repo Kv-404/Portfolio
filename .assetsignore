@@ -1,0 +1,12 @@
+worker.js
+wrangler.jsonc
+README.md
+LICENSE
+.git
+.gitignore
+.dev.vars
+.env
+.wrangler
+node_modules
+.claude
+.DS_Store
